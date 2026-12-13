@@ -359,7 +359,7 @@
                         <a href="fertilizer-recommendation.html" class="btn btn-secondary btn-sm" style="flex: 1;">
                             <i class="fa-solid fa-spray-can"></i> Check Fertilizer Needs
                         </a>
-                        <button class="btn btn-primary btn-sm" onclick="toggleAIChat()" style="flex: 1;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="toggleAIChat()" style="flex: 1;">
                             <i class="fa-solid fa-robot"></i> Ask AI About This Crop
                         </button>
                     </div>
@@ -467,8 +467,8 @@
             const nitrogen = parseFloat(document.getElementById('nitrogen').value);
             const phosphorus = parseFloat(document.getElementById('phosphorus').value);
 
-            if (isNaN(nitrogen) || isNaN(phosphorus)) {
-                showToast('Please enter valid nitrogen and phosphorus values.', 3000);
+            if (isNaN(nitrogen) || isNaN(phosphorus) || nitrogen < 0 || phosphorus < 0) {
+                showToast('Please enter valid non-negative nitrogen and phosphorus values.', 3000);
                 return;
             }
 

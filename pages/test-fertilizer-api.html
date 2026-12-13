@@ -42,13 +42,15 @@
     <h1>🧪 Test Fertilizer API</h1>
     <p>Click the button to test the fertilizer recommendation API</p>
     
-    <button onclick="testAPI()">Test API</button>
+    <button type="button" id="testFertBtn" onclick="testAPI()">Test API</button>
     
     <div id="result"></div>
 
     <script>
         async function testAPI() {
             const resultDiv = document.getElementById('result');
+            const btn = document.getElementById('testFertBtn');
+            if (btn) btn.disabled = true;
             resultDiv.innerHTML = '⏳ Testing API...';
             
             const testData = {
@@ -69,7 +71,8 @@
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify(testData)
+                    body: JSON.stringify(testData),
+                    signal: AbortSignal.timeout(5000)
                 });
                 
                 console.log('📥 Response status:', response.status);
@@ -108,6 +111,8 @@ Check console (F12) for more details.
 
 Expected URL: ${apiUrl}
                 </div>`;
+            } finally {
+                if (btn) btn.disabled = false;
             }
         }
         

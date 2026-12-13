@@ -8,15 +8,15 @@ function getApiBase() {
 
 async function getFertilizerRecommendation(crop, nitrogen, phosphorus, potassium) {
   const primaryUrl = getApiBase();
-  const urls = [
+  const urls = [...new Set([
     primaryUrl + '/api/fertilizer/recommend',
     'http://localhost:5001/api/fertilizer/recommend'
-  ];
+  ])];
 
   for (const url of urls) {
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -55,5 +55,6 @@ async function getFertilizerRecommendation(crop, nitrogen, phosphorus, potassium
 }
 
 if (typeof window !== 'undefined') {
+  window.calculateFertilizerDose = getFertilizerRecommendation;
   window.getFertilizerRecommendation = getFertilizerRecommendation;
 }

@@ -258,7 +258,7 @@
             </div>
 
             <div style="text-align: center;">
-                <button class="analyze-btn" onclick="resetForm()" style="max-width: 300px; margin-top: 1rem;">
+                <button type="button" class="analyze-btn" onclick="resetForm()" style="max-width: 300px; margin-top: 1rem;">
                     🔄 Analyze Another Sample
                 </button>
                 <br>
@@ -283,6 +283,11 @@
             const ph = parseFloat(document.getElementById('phLevel').value);
             const organicCarbon = parseFloat(document.getElementById('organicCarbon').value);
 
+            if (isNaN(ph) || ph < 0 || ph > 14 || isNaN(organicCarbon) || organicCarbon < 0) {
+                if (typeof showToast === 'function') showToast('Please enter valid soil pH (0–14) and non-negative Organic Carbon.', 3500);
+                return;
+            }
+
             // Show loading
             loading.classList.add('show');
             analyzeBtn.disabled = true;
@@ -299,13 +304,13 @@
                 if (result) {
                     displayResults(ph, organicCarbon, result);
                 } else {
-                    alert('Failed to analyze soil. Please try again.');
+                    if (typeof showToast === 'function') showToast('Failed to analyze soil. Please try again.', 3500);
                 }
             } catch (error) {
                 console.error('Error:', error);
                 loading.classList.remove('show');
                 analyzeBtn.disabled = false;
-                alert('An error occurred. Please check your connection and try again.');
+                if (typeof showToast === 'function') showToast('An error occurred. Please check your connection and try again.', 3500);
             }
         });
 

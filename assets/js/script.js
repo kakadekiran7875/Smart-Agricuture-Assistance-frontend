@@ -496,8 +496,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // Fetch live weather for hero badge
     initHeroWeatherBadge();
     
-    // Add click outside modal to close
-    window.onclick = function(event) {
+    // Close modal when clicking outside & close language dropdown cleanly
+    window.addEventListener('click', function(event) {
         const modals = document.querySelectorAll('.modal');
         modals.forEach(modal => {
             if (event.target === modal) {
@@ -512,7 +512,7 @@ document.addEventListener('DOMContentLoaded', function() {
             langDropdown.classList.remove('show');
             langBtn.setAttribute('aria-expanded', 'false');
         }
-    }
+    });
 });
 
 // Fetch and populate live weather data for the hero floating badge
@@ -610,11 +610,15 @@ function setupMobileMenu() {
 
     // Language dropdown interactions are managed centrally by assets/js/i18n/i18n.js
 
-    // Close drawers on Escape key for accessibility
+    // Close drawers and chatbox on Escape key for accessibility
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             if (typeof window.closeMobileDrawer === 'function') {
                 window.closeMobileDrawer();
+            }
+            const chatbox = document.getElementById('aiChatbox');
+            if (chatbox && chatbox.classList.contains('active')) {
+                chatbox.classList.remove('active');
             }
         }
     });
@@ -691,15 +695,18 @@ function goBack() {
 }
 
 function showEmergencyHelp() {
-    document.getElementById('emergencyModal').style.display = 'block';
+    const el = document.getElementById('emergencyModal');
+    if (el) el.style.display = 'block';
 }
 
 function showExpertContact() {
-    document.getElementById('expertModal').style.display = 'block';
+    const el = document.getElementById('expertModal');
+    if (el) el.style.display = 'block';
 }
 
 function closeModal(modalId) {
-    document.getElementById(modalId).style.display = 'none';
+    const el = document.getElementById(modalId);
+    if (el) el.style.display = 'none';
 }
 
 // ============================================
@@ -905,12 +912,15 @@ if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
 // Toggle AI Chat
 function toggleAIChat() {
     const chatbox = document.getElementById('aiChatbox');
+    if (!chatbox) return;
     chatbox.classList.toggle('active');
     
     // Update chat language to match current app language
     if (chatbox.classList.contains('active')) {
-        chatLanguage = currentLang;
+        chatLanguage = (window.AgriI18n && window.AgriI18n.getLang()) || currentLang;
         updateChatLanguage();
+        const input = document.getElementById('chatInput');
+        if (input) setTimeout(() => input.focus(), 120);
     }
 }
 
@@ -941,6 +951,7 @@ function updateChatLanguage() {
 // Send Message
 function sendMessage() {
     const input = document.getElementById('chatInput');
+    if (!input) return;
     const message = input.value.trim();
     
     if (!message) return;
@@ -956,32 +967,35 @@ function sendMessage() {
         
         // Speak response if supported
         speakText(response);
-    }, 1000);
+    }, 500);
 }
 
 // Handle Chat Key Press
 function handleChatKeyPress(event) {
     if (event.key === 'Enter') {
+        event.preventDefault();
         sendMessage();
     }
 }
 
-// Add Chat Message
+// Add Chat Message (safe DOM creation + matches .chat-bubble styling)
 function addChatMessage(text, sender) {
     const messagesContainer = document.getElementById('chatMessages');
+    if (!messagesContainer) return;
     const messageDiv = document.createElement('div');
-    messageDiv.className = `chat-message ${sender}`;
+    messageDiv.className = `chat-bubble ${sender} chat-message`;
     
-    const avatar = sender === 'user' ? '👤' : '🤖';
-    const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    const p = document.createElement('p');
+    p.style.margin = '0';
+    p.textContent = text;
     
-    messageDiv.innerHTML = `
-        <div class="message-avatar">${avatar}</div>
-        <div class="message-content">
-            <p>${text}</p>
-            <span class="message-time">${time}</span>
-        </div>
-    `;
+    const timeEl = document.createElement('span');
+    timeEl.className = 'message-time';
+    timeEl.style.cssText = 'display:block;font-size:0.68rem;opacity:0.75;margin-top:0.25rem;';
+    timeEl.textContent = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    
+    messageDiv.appendChild(p);
+    messageDiv.appendChild(timeEl);
     
     messagesContainer.appendChild(messageDiv);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
@@ -1026,34 +1040,38 @@ function askQuestion(type) {
     }
 }
 
-// Toggle Voice Input
+// Toggle Voice Input (supports both floating chat #voiceBtn and chat-expert #pageVoiceBtn)
 function toggleVoiceInput() {
     if (!recognition) {
-        alert('Voice recognition not supported in your browser. Please use Chrome or Edge.');
+        if (typeof showToast === 'function') {
+            showToast('Voice input is not supported in this browser. Please type your question.', 3500);
+        }
         return;
     }
     
-    const voiceBtn = document.getElementById('voiceBtn');
+    const voiceBtn = document.getElementById('voiceBtn') || document.getElementById('pageVoiceBtn');
     const voiceIndicator = document.getElementById('voiceIndicator');
     
     if (isVoiceActive) {
-        recognition.stop();
+        try { recognition.stop(); } catch (_) {}
         isVoiceActive = false;
-        voiceBtn.classList.remove('active');
-        voiceIndicator.style.display = 'none';
+        if (voiceBtn) voiceBtn.classList.remove('active');
+        if (voiceIndicator) voiceIndicator.style.display = 'none';
     } else {
-        // Set language for recognition
-        const langCodes = {
-            en: 'en-IN',
-            hi: 'hi-IN',
-            mr: 'mr-IN'
-        };
-        recognition.lang = langCodes[chatLanguage] || 'en-US';
-        
-        recognition.start();
-        isVoiceActive = true;
-        voiceBtn.classList.add('active');
-        voiceIndicator.style.display = 'block';
+        const langCodes = { en: 'en-IN', hi: 'hi-IN', mr: 'mr-IN' };
+        const activeLang = (window.AgriI18n && window.AgriI18n.getLang()) || chatLanguage || 'en';
+        recognition.lang = langCodes[activeLang] || 'en-IN';
+        try {
+            recognition.start();
+            isVoiceActive = true;
+            if (voiceBtn) voiceBtn.classList.add('active');
+            if (voiceIndicator) voiceIndicator.style.display = 'block';
+        } catch (err) {
+            isVoiceActive = false;
+            if (typeof showToast === 'function') {
+                showToast('Microphone unavailable. Please allow mic permission or type your question.', 3500);
+            }
+        }
     }
 }
 
@@ -1061,26 +1079,38 @@ function toggleVoiceInput() {
 if (recognition) {
     recognition.onresult = function(event) {
         const transcript = event.results[0][0].transcript;
-        document.getElementById('chatInput').value = transcript;
+        const widgetInput = document.getElementById('chatInput');
+        const pageInput = document.getElementById('pageChatInput');
         isVoiceActive = false;
-        document.getElementById('voiceBtn').classList.remove('active');
-        document.getElementById('voiceIndicator').style.display = 'none';
+        const voiceBtn = document.getElementById('voiceBtn') || document.getElementById('pageVoiceBtn');
+        const voiceIndicator = document.getElementById('voiceIndicator');
+        if (voiceBtn) voiceBtn.classList.remove('active');
+        if (voiceIndicator) voiceIndicator.style.display = 'none';
         
-        // Auto send message
-        setTimeout(() => sendMessage(), 500);
+        if (pageInput && typeof window.sendPageMessage === 'function') {
+            pageInput.value = transcript;
+            setTimeout(() => window.sendPageMessage(), 300);
+        } else if (widgetInput) {
+            widgetInput.value = transcript;
+            setTimeout(() => sendMessage(), 300);
+        }
     };
     
     recognition.onerror = function(event) {
-        console.error('Speech recognition error:', event.error);
+        console.warn('Speech recognition error:', event.error);
         isVoiceActive = false;
-        document.getElementById('voiceBtn').classList.remove('active');
-        document.getElementById('voiceIndicator').style.display = 'none';
+        const voiceBtn = document.getElementById('voiceBtn') || document.getElementById('pageVoiceBtn');
+        const voiceIndicator = document.getElementById('voiceIndicator');
+        if (voiceBtn) voiceBtn.classList.remove('active');
+        if (voiceIndicator) voiceIndicator.style.display = 'none';
     };
     
     recognition.onend = function() {
         isVoiceActive = false;
-        document.getElementById('voiceBtn').classList.remove('active');
-        document.getElementById('voiceIndicator').style.display = 'none';
+        const voiceBtn = document.getElementById('voiceBtn') || document.getElementById('pageVoiceBtn');
+        const voiceIndicator = document.getElementById('voiceIndicator');
+        if (voiceBtn) voiceBtn.classList.remove('active');
+        if (voiceIndicator) voiceIndicator.style.display = 'none';
     };
 }
 

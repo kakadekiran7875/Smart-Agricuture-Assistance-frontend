@@ -344,7 +344,7 @@
                                 <span style="font-size: 0.78rem; color: #86EFAC;">● Online • Speaks Marathi, Hindi, English</span>
                             </div>
                         </div>
-                        <button onclick="clearChatHistory()" class="btn btn-sm btn-outline" style="color: #fff; border-color: rgba(255,255,255,0.4); padding: 0.3rem 0.8rem;" title="Clear Conversation">
+                        <button type="button" onclick="clearChatHistory()" class="btn btn-sm btn-outline" style="color: #fff; border-color: rgba(255,255,255,0.4); padding: 0.3rem 0.8rem;" title="Clear Conversation">
                             <i class="fa-solid fa-trash-can"></i> Clear
                         </button>
                     </div>
@@ -362,30 +362,30 @@
 
                     <!-- Suggested Questions Strip -->
                     <div class="chat-suggested-strip">
-                        <button class="chat-suggest-btn" onclick="sendPromptText('Which crop is suitable for my soil?')">
+                        <button type="button" class="chat-suggest-btn" onclick="sendPromptText('Which crop is suitable for my soil?')">
                             🌱 Which crop is suitable for my soil?
                         </button>
-                        <button class="chat-suggest-btn" onclick="sendPromptText('How can I control plant disease?')">
+                        <button type="button" class="chat-suggest-btn" onclick="sendPromptText('How can I control plant disease?')">
                             🔬 How can I control plant disease?
                         </button>
-                        <button class="chat-suggest-btn" onclick="sendPromptText('What fertilizer should I use for cotton?')">
+                        <button type="button" class="chat-suggest-btn" onclick="sendPromptText('What fertilizer should I use for cotton?')">
                             🧪 What fertilizer should I use?
                         </button>
-                        <button class="chat-suggest-btn" onclick="sendPromptText('What is today's weather forecast?')">
+                        <button type="button" class="chat-suggest-btn" onclick="sendPromptText(&quot;What is today's weather forecast?&quot;)">
                             🌤️ What is today's weather?
                         </button>
-                        <button class="chat-suggest-btn" onclick="sendPromptText('How can I improve crop production?')">
+                        <button type="button" class="chat-suggest-btn" onclick="sendPromptText('How can I improve crop production?')">
                             📈 How can I improve crop production?
                         </button>
                     </div>
 
                     <!-- Input Bar -->
                     <div class="chat-window-input-bar">
-                        <button class="btn btn-secondary" onclick="toggleVoiceInput()" id="pageVoiceBtn" title="Speak Question" style="padding: 0.75rem 1rem;">
+                        <button type="button" class="btn btn-secondary" onclick="toggleVoiceInput()" id="pageVoiceBtn" title="Speak Question" aria-label="Voice Question" style="padding: 0.75rem 1rem;">
                             <i class="fa-solid fa-microphone"></i>
                         </button>
-                        <input type="text" id="pageChatInput" class="chat-window-input" placeholder="Type your farming query here..." onkeypress="handlePageChatKey(event)">
-                        <button class="btn btn-primary" onclick="sendPageMessage()" id="pageSendBtn">
+                        <input type="text" id="pageChatInput" class="chat-window-input" placeholder="Type your farming query here..." aria-label="Type your farming query" onkeypress="handlePageChatKey(event)">
+                        <button type="button" class="btn btn-primary" onclick="sendPageMessage()" id="pageSendBtn">
                             <i class="fa-solid fa-paper-plane"></i> Send
                         </button>
                     </div>
@@ -601,14 +601,56 @@
             showToast('Chat history cleared.');
         }
 
-        function handleExpertSubmit(e) {
+        async function handleExpertSubmit(e) {
             e.preventDefault();
-            const name = document.getElementById('expFarmerName').value;
-            const phone = document.getElementById('expFarmerPhone').value;
-            const crop = document.getElementById('expCrop').value;
+            const nameEl = document.getElementById('expFarmerName');
+            const phoneEl = document.getElementById('expFarmerPhone');
+            const districtEl = document.getElementById('expDistrict');
+            const cropEl = document.getElementById('expCrop');
+            const issueEl = document.getElementById('expIssue');
+            const btn = document.getElementById('submitExpertBtn');
 
-            showToast(`Thank you ${name}! An agricultural specialist for ${crop} will call you at ${phone} within 30 minutes.`, 6000);
-            document.getElementById('expertConsultForm').reset();
+            const name = nameEl.value.trim();
+            const phone = phoneEl.value.trim();
+            const district = districtEl.value.trim();
+            const crop = cropEl.value;
+            const issue = issueEl.value.trim();
+
+            if (!name || !/^\d{10}$/.test(phone) || !district || !crop || !issue) {
+                showToast('Please enter valid name, 10-digit mobile, district, crop, and issue details.', 4000);
+                return;
+            }
+
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+
+            const payload = {
+                name, phone, district, cropType: crop, issue,
+                language: (window.AgriI18n && window.AgriI18n.getLang()) || 'en',
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                const res = await fetch(apiUrl('/api/expert/request'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                    signal: AbortSignal.timeout(5000)
+                });
+                if (!res.ok) throw new Error('Backend offline');
+                showToast(`Thank you ${name}! Your consultation for ${crop} has been submitted.`, 5500);
+                document.getElementById('expertConsultForm').reset();
+            } catch (_) {
+                const requests = JSON.parse(localStorage.getItem('expertRequests') || '[]');
+                requests.push(payload);
+                localStorage.setItem('expertRequests', JSON.stringify(requests));
+                showToast(`Backend offline — request for ${crop} saved locally. You can also call Toll-Free 1800-180-1551.`, 6000);
+                document.getElementById('expertConsultForm').reset();
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
         }
     </script>
 </body>

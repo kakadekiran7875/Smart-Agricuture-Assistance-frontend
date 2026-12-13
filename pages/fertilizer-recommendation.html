@@ -325,7 +325,7 @@
                 </ul>
             </div>
 
-            <div class="fertilizer-info" style="background: #fff3e0;">
+            <div class="fertilizer-info" style="background: var(--warning-bg, #fff3e0);">
                 <h3>⚠️ Important Tips</h3>
                 <ul id="tipsList">
                     <!-- Tips will be added here -->
@@ -333,7 +333,7 @@
             </div>
 
             <div style="text-align: center;">
-                <button class="recommend-btn" onclick="resetForm()" style="max-width: 300px; margin-top: 1rem;">
+                <button type="button" class="recommend-btn" onclick="resetForm()" style="max-width: 300px; margin-top: 1rem;">
                     🔄 Check Another Crop
                 </button>
                 <br>
@@ -360,14 +360,20 @@
             const phosphorus = parseFloat(document.getElementById('phosphorus').value);
             const potassium = parseFloat(document.getElementById('potassium').value);
 
+            if (!crop || [nitrogen, phosphorus, potassium].some(v => isNaN(v) || v < 0)) {
+                if (typeof showToast === 'function') showToast('Please select crop and enter non-negative N, P, K values.', 3500);
+                return;
+            }
+
             // Show loading
             loading.classList.add('show');
             recommendBtn.disabled = true;
             resultContainer.classList.remove('show');
 
             try {
-                // Call the fertilizer recommendation API
-                const result = await getFertilizerRecommendation(crop, nitrogen, phosphorus, potassium);
+                // Call the fertilizer recommendation helper (avoiding global script.js name collision)
+                const fn = window.calculateFertilizerDose || window.getFertilizerRecommendation;
+                const result = await fn(crop, nitrogen, phosphorus, potassium);
 
                 // Hide loading
                 loading.classList.remove('show');
@@ -376,13 +382,13 @@
                 if (result) {
                     displayResults(crop, nitrogen, phosphorus, potassium, result);
                 } else {
-                    alert('Failed to get fertilizer recommendation. Please try again.');
+                    if (typeof showToast === 'function') showToast('Failed to get fertilizer recommendation. Please try again.', 3500);
                 }
             } catch (error) {
                 console.error('Error:', error);
                 loading.classList.remove('show');
                 recommendBtn.disabled = false;
-                alert('An error occurred. Please check your connection and try again.');
+                if (typeof showToast === 'function') showToast('An error occurred. Please check your connection and try again.', 3500);
             }
         });
 

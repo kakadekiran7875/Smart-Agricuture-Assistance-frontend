@@ -188,7 +188,7 @@
                 </h3>
 
                 <!-- Drag & Drop Zone -->
-                <div class="file-upload-dropzone" id="dropzone" onclick="document.getElementById('imageInput').click()">
+                <div class="file-upload-dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload or drop crop photo" onclick="document.getElementById('imageInput').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('imageInput').click();}">
                     <i class="fa-solid fa-cloud-arrow-up dropzone-icon"></i>
                     <h4 class="dropzone-title">Click to upload or drag & drop photo</h4>
                     <p class="dropzone-hint">Supports JPG, PNG, WEBP (Max file size: 10MB)</p>
@@ -198,7 +198,7 @@
                 <!-- Image Preview Box -->
                 <div class="image-preview-box" id="imagePreview">
                     <img id="previewImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="Selected crop leaf image preview">
-                    <button class="remove-image-btn" onclick="removeSelectedImage()" title="Remove Image" aria-label="Remove Image">
+                    <button type="button" class="remove-image-btn" id="removeImageBtn" onclick="removeSelectedImage()" title="Remove Image" aria-label="Remove Image">
                         <i class="fa-solid fa-trash-can"></i>
                     </button>
                 </div>
@@ -256,6 +256,25 @@
                     </p>
                 </div>
 
+                <!-- Backend Offline Honest Notice -->
+                <div class="subpage-card" id="diagnosisOfflineNotice" style="display: none; text-align: center; padding: 2.5rem 2rem; border-left: 4px solid #D97706;">
+                    <div style="width: 64px; height: 64px; border-radius: 50%; background: #FEF3C7; color: #B45309; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; margin: 0 auto 1rem;">
+                        <i class="fa-solid fa-server"></i>
+                    </div>
+                    <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem; color: #92400E;">AI Vision Backend Offline</h3>
+                    <p id="diagnosisOfflineMsg" style="font-size: 0.9rem; color: var(--text-secondary); max-width: 440px; margin: 0 auto 1.25rem; line-height: 1.6;">
+                        Could not connect to the Disease Detection inference server (/detect). We do not display synthetic predictions for uploaded photos when the backend model is unavailable.
+                    </p>
+                    <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="analyzeCropImage()">
+                            <i class="fa-solid fa-rotate-right"></i> Retry Analysis
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="viewDemoDiagnosisSample()">
+                            <i class="fa-solid fa-eye"></i> View Sample Demo Report
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Diagnosis Result Presentation Card -->
                 <div class="result-display-card" id="diagnosisResults" style="border-left-color: #DC2626;">
                     <div class="result-badge-top" style="background: #FEE2E2; color: #DC2626;">
@@ -305,7 +324,7 @@
                         <a href="pest-detection.html" class="btn btn-secondary btn-sm" style="flex: 1;">
                             <i class="fa-solid fa-bug"></i> Check Pest Control
                         </a>
-                        <button class="btn btn-primary btn-sm" onclick="toggleAIChat()" style="flex: 1;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="toggleAIChat()" style="flex: 1;">
                             <i class="fa-solid fa-robot"></i> Consult AI Specialist
                         </button>
                     </div>
@@ -422,11 +441,13 @@
             }, false);
         });
 
+        let selectedImageFile = null;
+
         dropzone.addEventListener('drop', (e) => {
             const dt = e.dataTransfer;
             const files = dt.files;
             if (files && files.length > 0) {
-                imageInput.files = files;
+                try { imageInput.files = files; } catch (_) {}
                 handleSelectedImage(files[0]);
             }
         });
@@ -447,6 +468,7 @@
                 return;
             }
 
+            selectedImageFile = file;
             const reader = new FileReader();
             reader.onload = function(e) {
                 previewImg.src = e.target.result;
@@ -457,33 +479,55 @@
         }
 
         function removeSelectedImage() {
+            selectedImageFile = null;
             imageInput.value = '';
             previewImg.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\'/%3E';
             imagePreview.style.display = 'none';
             dropzone.style.display = 'block';
             document.getElementById('diagnosisResults').classList.remove('active');
+            const off = document.getElementById('diagnosisOfflineNotice');
+            if (off) off.style.display = 'none';
             document.getElementById('diagnosisPlaceholder').style.display = 'block';
         }
 
+        function viewDemoDiagnosisSample() {
+            const off = document.getElementById('diagnosisOfflineNotice');
+            if (off) off.style.display = 'none';
+            displayDiagnosisResult({
+                disease: 'Sample Demo: Early Blight (अल्टरनेरिया करपा)',
+                confidence: 'Demo Preview',
+                severity: 'Moderate',
+                symptoms: 'Target-like circular brown lesions on mature foliage with chlorotic yellow halo.',
+                treatments: [
+                    'Spray Mancozeb 75% WP (2.5g/L) or Copper Oxychloride 50% WP (3g/L).',
+                    'Remove and safely dispose of affected basal foliage to reduce fungal sporulation.',
+                    'Maintain balanced nitrogen fertilisation and avoid wet canopy microclimates.'
+                ]
+            });
+        }
+
         async function analyzeCropImage() {
-            if (!imageInput.files || !imageInput.files[0]) {
+            const fileToAnalyze = selectedImageFile || (imageInput.files && imageInput.files[0]);
+            if (!fileToAnalyze) {
                 showToast('Please upload or drag a crop photo first.');
                 return;
             }
 
             const loading = document.getElementById('diagnosisLoading');
             const placeholder = document.getElementById('diagnosisPlaceholder');
+            const offlineBox = document.getElementById('diagnosisOfflineNotice');
             const results = document.getElementById('diagnosisResults');
             const analyzeBtn = document.getElementById('analyzeBtn');
 
             loading.classList.add('active');
             placeholder.style.display = 'none';
+            if (offlineBox) offlineBox.style.display = 'none';
             results.classList.remove('active');
             analyzeBtn.disabled = true;
 
             try {
                 // Call existing detectCropDisease API from script.js
-                const res = await detectCropDisease(imageInput.files[0]);
+                const res = await detectCropDisease(fileToAnalyze);
 
                 loading.classList.remove('active');
                 analyzeBtn.disabled = false;
@@ -491,32 +535,16 @@
                 if (res && res.disease) {
                     displayDiagnosisResult(res);
                 } else {
-                    displayDiagnosisResult({
-                        disease: 'Early Blight (अल्टरनेरिया करपा)',
-                        confidence: '95.2%',
-                        severity: 'Moderate',
-                        symptoms: 'Target-like circular brown lesions on mature foliage with chlorotic yellow halo.',
-                        treatments: [
-                            'Spray Mancozeb 75% WP (2.5g/L) or Copper Oxychloride 50% WP (3g/L).',
-                            'Remove and safely dispose of affected basal foliage to reduce fungal sporulation.',
-                            'Maintain balanced nitrogen fertilisation and avoid wet canopy microclimates.'
-                        ]
-                    });
+                    throw new Error('Empty diagnosis response from backend.');
                 }
             } catch (err) {
                 loading.classList.remove('active');
                 analyzeBtn.disabled = false;
-                displayDiagnosisResult({
-                    disease: 'Early Blight (अल्टरनेरिया करपा)',
-                    confidence: '95.2%',
-                    severity: 'Moderate',
-                    symptoms: 'Target-like circular brown lesions on mature foliage with chlorotic yellow halo.',
-                    treatments: [
-                        'Spray Mancozeb 75% WP (2.5g/L) or Copper Oxychloride 50% WP (3g/L).',
-                        'Remove and safely dispose of affected basal foliage to reduce fungal sporulation.',
-                        'Maintain balanced nitrogen fertilisation and avoid wet canopy microclimates.'
-                    ]
-                });
+                if (offlineBox) {
+                    offlineBox.style.display = 'block';
+                    offlineBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+                showToast('AI Vision server offline. Live disease prediction unavailable.', 4000);
             }
         }
 

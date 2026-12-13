@@ -8,15 +8,15 @@ function getApiBase() {
 
 async function detectPest(crop, symptoms) {
   const primaryUrl = getApiBase();
-  const urls = [
+  const urls = [...new Set([
     primaryUrl + '/api/pest/detect',
     'http://localhost:5001/api/pest/detect'
-  ];
+  ])];
 
   for (const url of urls) {
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

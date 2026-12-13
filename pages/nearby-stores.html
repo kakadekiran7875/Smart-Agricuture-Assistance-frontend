@@ -184,13 +184,13 @@
                 <div class="search-card">
                     <h2>Find Agricultural Stores Near You</h2>
                     <div class="location-controls">
-                        <button class="location-btn" onclick="getCurrentLocation()">
+                        <button type="button" class="location-btn" onclick="getCurrentLocation()">
                             📍 Use My Current Location
                         </button>
                         <div class="or-divider">OR</div>
                         <div class="manual-location">
-                            <input type="text" id="locationInput" aria-label="Enter your location" placeholder="Enter your location (e.g., Bangalore)">
-                            <button class="search-btn" onclick="searchByLocation()">Search</button>
+                            <input type="text" id="locationInput" aria-label="Enter your location" placeholder="Enter your location (e.g., Bangalore)" onkeydown="if(event.key==='Enter'){event.preventDefault();searchByLocation();}">
+                            <button type="button" class="search-btn" onclick="searchByLocation()">Search</button>
                         </div>
                     </div>
                     <div class="filters">
@@ -664,12 +664,16 @@
             if (typeof updateLanguage === 'function') {
                 updateLanguage();
             }
+            const storeTypeEl = document.getElementById('storeType');
+            const radiusEl = document.getElementById('searchRadius');
+            if (storeTypeEl) storeTypeEl.addEventListener('change', () => { if (userLocation) searchNearbyStores(userLocation); });
+            if (radiusEl) radiusEl.addEventListener('change', () => { if (userLocation) searchNearbyStores(userLocation); });
         });
 
         // Get user's current location
         function getCurrentLocation() {
             if (!navigator.geolocation) {
-                alert('Geolocation is not supported by your browser');
+                if (typeof showToast === 'function') showToast('Geolocation is not supported by your browser. Enter city manually.');
                 return;
             }
 
@@ -687,8 +691,11 @@
                 },
                 function(error) {
                     hideLoading();
-                    alert('Unable to get your location. Please enter manually.');
-                    console.error('Geolocation error:', error);
+                    if (typeof showToast === 'function') {
+                        showToast('Location access denied or unavailable. Enter your city/town manually.', 4000);
+                    }
+                    const grid = document.getElementById('storesGrid');
+                    if (grid) grid.innerHTML = '<div class="empty-state"><p>📍 GPS permission unavailable. Please type your city or town above and click Search.</p></div>';
                 }
             );
         }
@@ -698,17 +705,15 @@
             const location = document.getElementById('locationInput').value.trim();
             
             if (!location) {
-                alert('Please enter a location');
+                if (typeof showToast === 'function') showToast('Please enter a city, town, or district name.');
                 return;
             }
 
             showLoading();
 
-            // In a real app, you would geocode the location first
-            // For now, we'll use sample coordinates for Bangalore
             const sampleLocation = {
-                latitude: 12.9716,
-                longitude: 77.5946,
+                latitude: 18.5204,
+                longitude: 73.8567,
                 address: location
             };
 
@@ -765,15 +770,17 @@
             }
         }
 
-        // Display sample stores (fallback when backend is not available)
+        // Display sample stores (filtered honestly by storeType & radius when backend is offline)
         function displaySampleStores(location) {
+            const cityLabel = (location && location.address) ? location.address : 'Local Area';
             const sampleStores = [
                 {
                     id: 'STORE001',
                     name: 'Krishi Kendra Seeds & Fertilizers',
+                    categoryKey: 'seeds',
                     type: 'Seeds & Fertilizers',
                     distance: 2.3,
-                    address: 'MG Road, Bangalore, Karnataka 560001',
+                    address: `Market Yard Road, ${cityLabel}`,
                     phone: '+91 9876543210',
                     products: ['Seeds', 'Fertilizers', 'Pesticides'],
                     rating: 4.5,
@@ -782,9 +789,10 @@
                 {
                     id: 'STORE002',
                     name: 'Green Valley Organic Store',
+                    categoryKey: 'organic',
                     type: 'Organic Products',
                     distance: 3.7,
-                    address: 'Jayanagar 4th Block, Bangalore 560011',
+                    address: `Agri Bazaar, ${cityLabel}`,
                     phone: '+91 9876543211',
                     products: ['Organic Seeds', 'Bio-Fertilizers', 'Compost'],
                     rating: 4.8,
@@ -793,9 +801,10 @@
                 {
                     id: 'STORE003',
                     name: 'Farmers Equipment Hub',
+                    categoryKey: 'equipment',
                     type: 'Farm Equipment',
                     distance: 5.2,
-                    address: 'Yeshwanthpur, Bangalore 560022',
+                    address: `APMC Highway, ${cityLabel}`,
                     phone: '+91 9876543212',
                     products: ['Tractors', 'Irrigation', 'Tools'],
                     rating: 4.3,
@@ -804,20 +813,22 @@
                 {
                     id: 'STORE004',
                     name: 'Agri Solutions Center',
-                    type: 'All Products',
+                    categoryKey: 'fertilizers',
+                    type: 'Fertilizers & Inputs',
                     distance: 4.1,
-                    address: 'Rajajinagar, Bangalore 560010',
+                    address: `Station Chowk, ${cityLabel}`,
                     phone: '+91 9876543213',
-                    products: ['Seeds', 'Fertilizers', 'Equipment', 'Pesticides'],
+                    products: ['Fertilizers', 'Micronutrients', 'Seeds'],
                     rating: 4.6,
                     reviews: 150
                 },
                 {
                     id: 'STORE005',
                     name: 'Modern Nursery & Seeds',
+                    categoryKey: 'seeds',
                     type: 'Seeds & Nursery',
                     distance: 6.8,
-                    address: 'Whitefield, Bangalore 560066',
+                    address: `Krishi Colony, ${cityLabel}`,
                     phone: '+91 9876543214',
                     products: ['Vegetable Seeds', 'Flower Seeds', 'Saplings'],
                     rating: 4.4,
@@ -826,9 +837,10 @@
                 {
                     id: 'STORE006',
                     name: 'Pesticide & Crop Care',
+                    categoryKey: 'pesticides',
                     type: 'Pesticides',
                     distance: 3.5,
-                    address: 'Malleshwaram, Bangalore 560003',
+                    address: `Mandi Gate, ${cityLabel}`,
                     phone: '+91 9876543215',
                     products: ['Pesticides', 'Fungicides', 'Herbicides'],
                     rating: 4.2,
@@ -836,7 +848,13 @@
                 }
             ];
 
-            displayStores(sampleStores);
+            const storeType = document.getElementById('storeType').value;
+            const maxRadius = parseInt(document.getElementById('searchRadius').value, 10) || 50;
+            const filtered = sampleStores.filter(s =>
+                (storeType === 'all' || s.categoryKey === storeType) && s.distance <= maxRadius
+            );
+
+            displayStores(filtered);
         }
 
         // Display stores in the grid
@@ -873,10 +891,10 @@
                     ` : ''}
                     
                     <div class="store-contact">
-                        <button class="contact-btn call-btn" onclick="callStore('${store.phone}')">
+                        <button type="button" class="contact-btn call-btn" onclick="callStore('${store.phone}')">
                             📞 Call
                         </button>
-                        <button class="contact-btn directions-btn" onclick="getDirections('${store.address}')">
+                        <button type="button" class="contact-btn directions-btn" onclick="getDirections('${store.address}')">
                             🗺️ Directions
                         </button>
                     </div>

@@ -193,10 +193,10 @@
 
             <div class="form-group">
                 <label for="interestRate">Interest Rate (% per year)</label>
-                <input type="number" id="interestRate" value="7" min="1" max="20" step="0.1" oninput="updateSlider('interestRate')">
-                <input type="range" class="slider" id="interestRateSlider" aria-label="Interest Rate Slider" min="1" max="20" value="7" step="0.1" oninput="updateInput('interestRate')">
+                <input type="number" id="interestRate" value="7" min="0" max="20" step="0.1" oninput="updateSlider('interestRate')">
+                <input type="range" class="slider" id="interestRateSlider" aria-label="Interest Rate Slider" min="0" max="20" value="7" step="0.1" oninput="updateInput('interestRate')">
                 <div class="value-display">
-                    <span>1%</span>
+                    <span>0%</span>
                     <span>20%</span>
                 </div>
             </div>
@@ -223,7 +223,10 @@
                 </select>
             </div>
 
-            <button class="calculate-btn" onclick="calculateLoan()">Calculate EMI 📊</button>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                <button type="button" class="calculate-btn" onclick="calculateLoan()" style="flex:2;min-width:180px;">Calculate EMI 📊</button>
+                <button type="button" class="calculate-btn" onclick="resetLoanCalculator()" style="flex:1;min-width:110px;background:#64748B;">Reset ↺</button>
+            </div>
         </div>
 
         <!-- Results -->
@@ -312,20 +315,28 @@
         }
 
         function calculateLoan(shouldScroll = true) {
-            // Get input values
+            // Get and validate input values
             const principal = parseFloat(document.getElementById('loanAmount').value);
             const annualRate = parseFloat(document.getElementById('interestRate').value);
             const years = parseFloat(document.getElementById('loanTenure').value);
 
-            // Calculate monthly interest rate
+            const notifyErr = (msg) => typeof showToast === 'function' ? showToast('⚠️ ' + msg, 3500) : null;
+            if (isNaN(principal) || principal <= 0) return notifyErr('Please enter a valid positive loan amount.');
+            if (isNaN(annualRate) || annualRate < 0) return notifyErr('Interest rate cannot be negative.');
+            if (isNaN(years) || years <= 0) return notifyErr('Loan tenure must be greater than 0 years.');
+
             const monthlyRate = annualRate / 12 / 100;
             const months = years * 12;
 
-            // Calculate EMI using formula: EMI = [P x R x (1+R)^N]/[(1+R)^N-1]
-            const emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, months)) / 
-                        (Math.pow(1 + monthlyRate, months) - 1);
+            // Handle 0% interest subsidy schemes safely (prevent 0/0 NaN)
+            let emi;
+            if (monthlyRate === 0) {
+                emi = principal / months;
+            } else {
+                emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, months)) /
+                      (Math.pow(1 + monthlyRate, months) - 1);
+            }
 
-            // Calculate total amount and interest
             const totalAmount = emi * months;
             const totalInterest = totalAmount - principal;
 
@@ -343,6 +354,17 @@
             
             // Scroll to results
             if (shouldScroll) document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function resetLoanCalculator() {
+            document.getElementById('loanAmount').value = '100000';
+            document.getElementById('loanAmountSlider').value = '100000';
+            document.getElementById('interestRate').value = '7';
+            document.getElementById('interestRateSlider').value = '7';
+            document.getElementById('loanTenure').value = '5';
+            document.getElementById('loanTenureSlider').value = '5';
+            document.getElementById('loanType').value = 'crop';
+            calculateLoan(false);
         }
 
         // Calculate on page load with default values

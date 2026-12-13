@@ -398,7 +398,7 @@
             const filteredVideos = currentCategory === 'all' ? videos : videos.filter(v => v.category === currentCategory);
             
             grid.innerHTML = filteredVideos.map(video => `
-                <div class="video-card" onclick="openVideo(${video.id})">
+                <div class="video-card" role="button" tabindex="0" onclick="openVideo(${video.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openVideo(${video.id});}">
                     <div class="video-thumbnail" style="background: ${video.thumbnail}">
                         <div class="play-icon">▶</div>
                         <div class="video-duration">${video.duration}</div>
@@ -463,9 +463,15 @@
         // Load videos on page load
         window.addEventListener('load', loadVideos);
 
-        // Close modal on outside click
+        // Close modal on outside click or Escape key
         document.getElementById('videoModal').addEventListener('click', function(e) {
             if (e.target === this) {
+                closeVideoModal();
+            }
+        });
+        document.addEventListener('keydown', function(e) {
+            const vm = document.getElementById('videoModal');
+            if (e.key === 'Escape' && vm && vm.classList.contains('show')) {
                 closeVideoModal();
             }
         });

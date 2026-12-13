@@ -172,7 +172,7 @@
                     <span class="brand-subtitle-mr" style="font-size: 0.7rem;">स्मार्ट कृषी सहाय्यक</span>
                 </div>
             </div>
-            <button class="drawer-close-btn" id="drawerCloseBtn" aria-label="Close Navigation">
+            <button type="button" class="drawer-close-btn" id="drawerCloseBtn" aria-label="Close Navigation">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -191,7 +191,7 @@
             <a href="#contact" class="nav-link" onclick="closeMobileDrawer()">Contact & Helpline</a>
         </nav>
         <div class="drawer-footer">
-            <button class="btn btn-primary btn-block" onclick="closeMobileDrawer(); openAuthModal('login')">
+            <button type="button" class="btn btn-primary btn-block" onclick="closeMobileDrawer(); openAuthModal('login')">
                 <i class="fa-solid fa-arrow-right-to-bracket"></i> Login / Register
             </button>
         </div>
@@ -217,7 +217,7 @@
                     <a href="#features" class="btn btn-primary btn-lg" id="heroCtaPrimary">
                         Explore Smart Farming <i class="fa-solid fa-arrow-right"></i>
                     </a>
-                    <button class="btn btn-secondary btn-lg" onclick="toggleAIChat()" id="heroCtaSecondary">
+                    <button type="button" class="btn btn-secondary btn-lg" onclick="toggleAIChat()" id="heroCtaSecondary">
                         <i class="fa-solid fa-robot" style="color: var(--primary);"></i> Talk to AI Assistant
                     </button>
                 </div>
@@ -773,7 +773,7 @@
 
             <div class="faq-container">
                 <div class="faq-card active">
-                    <button class="faq-trigger" onclick="toggleFaqCard(this)">
+                    <button type="button" class="faq-trigger" onclick="toggleFaqCard(this)">
                         <span>What is Smart Agriculture Assistant?</span>
                         <div class="faq-icon-indicator"><i class="fa-solid fa-chevron-down"></i></div>
                     </button>
@@ -786,7 +786,7 @@
                 </div>
 
                 <div class="faq-card">
-                    <button class="faq-trigger" onclick="toggleFaqCard(this)">
+                    <button type="button" class="faq-trigger" onclick="toggleFaqCard(this)">
                         <span>How does crop recommendation work?</span>
                         <div class="faq-icon-indicator"><i class="fa-solid fa-chevron-down"></i></div>
                     </button>
@@ -799,7 +799,7 @@
                 </div>
 
                 <div class="faq-card">
-                    <button class="faq-trigger" onclick="toggleFaqCard(this)">
+                    <button type="button" class="faq-trigger" onclick="toggleFaqCard(this)">
                         <span>How can I detect plant diseases using my phone?</span>
                         <div class="faq-icon-indicator"><i class="fa-solid fa-chevron-down"></i></div>
                     </button>
@@ -812,7 +812,7 @@
                 </div>
 
                 <div class="faq-card">
-                    <button class="faq-trigger" onclick="toggleFaqCard(this)">
+                    <button type="button" class="faq-trigger" onclick="toggleFaqCard(this)">
                         <span>How can I check mandi market prices?</span>
                         <div class="faq-icon-indicator"><i class="fa-solid fa-chevron-down"></i></div>
                     </button>
@@ -824,7 +824,7 @@
                 </div>
 
                 <div class="faq-card">
-                    <button class="faq-trigger" onclick="toggleFaqCard(this)">
+                    <button type="button" class="faq-trigger" onclick="toggleFaqCard(this)">
                         <span>Is the platform available in Marathi?</span>
                         <div class="faq-icon-indicator"><i class="fa-solid fa-chevron-down"></i></div>
                     </button>
@@ -836,7 +836,7 @@
                 </div>
 
                 <div class="faq-card">
-                    <button class="faq-trigger" onclick="toggleFaqCard(this)">
+                    <button type="button" class="faq-trigger" onclick="toggleFaqCard(this)">
                         <span>How can I contact agriculture experts?</span>
                         <div class="faq-icon-indicator"><i class="fa-solid fa-chevron-down"></i></div>
                     </button>
@@ -891,13 +891,13 @@
                         A dedicated digital agriculture technology platform empowering Indian farmers with artificial intelligence, crop science, and mandi price transparency.
                     </p>
                     <div class="footer-social-links">
-                        <a href="#" class="social-icon-btn" aria-label="Facebook"><i
+                        <a href="https://www.facebook.com/agriGoI" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="Ministry of Agriculture on Facebook"><i
                                 class="fa-brands fa-facebook-f"></i></a>
-                        <a href="#" class="social-icon-btn" aria-label="Twitter"><i
+                        <a href="https://x.com/AgriGoI" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="Ministry of Agriculture on X"><i
                                 class="fa-brands fa-x-twitter"></i></a>
-                        <a href="#" class="social-icon-btn" aria-label="YouTube"><i
+                        <a href="https://www.youtube.com/@DDKisanChannel" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="DD Kisan on YouTube"><i
                                 class="fa-brands fa-youtube"></i></a>
-                        <a href="#" class="social-icon-btn" aria-label="WhatsApp"><i
+                        <a href="https://api.whatsapp.com/send?text=Explore%20Smart%20Agriculture%20Assistant%20for%20crop%20advisory%2C%20weather%2C%20and%20mandi%20prices!" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="Share on WhatsApp"><i
                                 class="fa-brands fa-whatsapp"></i></a>
                     </div>
                 </div>
@@ -991,15 +991,15 @@
         <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
             <div class="modal-header">
                 <h3 class="modal-title" id="authModalTitle">Farmer Account</h3>
-                <button class="modal-close-btn" onclick="closeAuthModal()" aria-label="Close Modal">
+                <button type="button" class="modal-close-btn" onclick="closeAuthModal()" aria-label="Close Modal">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <div class="modal-body">
                 <div class="modal-tabs">
-                    <button class="modal-tab-btn active" id="tabLoginBtn"
+                    <button type="button" class="modal-tab-btn active" id="tabLoginBtn"
                         onclick="switchAuthTab('login')">Login</button>
-                    <button class="modal-tab-btn" id="tabRegisterBtn"
+                    <button type="button" class="modal-tab-btn" id="tabRegisterBtn"
                         onclick="switchAuthTab('register')">Register</button>
                 </div>
 
@@ -1067,7 +1067,7 @@
                     <span style="font-size: 0.72rem; opacity: 0.9; color: #86EFAC;">● Online & Ready</span>
                 </div>
             </div>
-            <button onclick="toggleAIChat()" style="color: #fff; font-size: 1.1rem; padding: 0.3rem;"
+            <button type="button" onclick="toggleAIChat()" style="color: #fff; font-size: 1.1rem; padding: 0.3rem;"
                 aria-label="Close Chat">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -1081,10 +1081,10 @@
         </div>
 
         <div class="ai-chat-quick-chips">
-            <button onclick="askQuestion('crop-disease')">🌾 Crop Disease</button>
-            <button onclick="askQuestion('market-price')">💰 Mandi Prices</button>
-            <button onclick="askQuestion('weather')">🌤️ Weather Info</button>
-            <button onclick="askQuestion('fertilizer')">🧪 Fertilizer</button>
+            <button type="button" onclick="askQuestion('crop-disease')">🌾 Crop Disease</button>
+            <button type="button" onclick="askQuestion('market-price')">💰 Mandi Prices</button>
+            <button type="button" onclick="askQuestion('weather')">🌤️ Weather Info</button>
+            <button type="button" onclick="askQuestion('fertilizer')">🧪 Fertilizer</button>
         </div>
 
         <div class="ai-chat-input-bar">

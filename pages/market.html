@@ -271,7 +271,8 @@
                             <option value="washim">Washim</option>
                             <option value="yavatmal">Yavatmal</option>
                         </select>
-                        <button class="search-btn" onclick="searchPrices()">Search Prices</button>
+                        <button type="button" class="search-btn" onclick="searchPrices()">Search Prices</button>
+                        <button type="button" class="search-btn" onclick="resetMarketFilters()" style="background:#64748B;">Show All</button>
                     </div>
                 </div>
             </section>
@@ -331,8 +332,9 @@
                         </select>
                         <input type="number" id="targetPrice" aria-label="Target Price in Rupees per Quintal" placeholder="Target Price (₹/Quintal)" required>
                         <input type="tel" id="alertPhone" aria-label="Phone Number for Price Alert" placeholder="Your Phone Number" required>
-                        <button type="submit" class="alert-btn">Set Alert</button>
+                        <button type="submit" class="alert-btn">Save Alert</button>
                     </form>
+                    <div id="savedAlertsList" style="margin-top:1rem;"></div>
                 </div>
             </section>
         </div>
@@ -650,31 +652,70 @@
             initializeAlertForm();
         });
 
-        function searchPrices() {
-            const crop = document.getElementById('cropSelect').value;
-            const market = document.getElementById('marketSelect').value;
-            
-            if (!crop) {
-                alert('Please select a crop to search prices');
+        const MARKET_PRICES_DATA = [
+            { crop: 'Tomato', price: '₹2,850', numericPrice: 2850, change: '+5.2%', market: 'Bangalore', trend: 'up' },
+            { crop: 'Onion', price: '₹1,950', numericPrice: 1950, change: '-2.1%', market: 'Nashik', trend: 'down' },
+            { crop: 'Potato', price: '₹1,650', numericPrice: 1650, change: '+1.8%', market: 'Hassan', trend: 'up' },
+            { crop: 'Rice', price: '₹3,200', numericPrice: 3200, change: '+3.5%', market: 'Mandya', trend: 'up' },
+            { crop: 'Wheat', price: '₹2,450', numericPrice: 2450, change: '+0.5%', market: 'Tumkur', trend: 'up' },
+            { crop: 'Cotton', price: '₹6,800', numericPrice: 6800, change: '+4.2%', market: 'Nagpur', trend: 'up' },
+            { crop: 'Sugarcane', price: '₹3,100', numericPrice: 3100, change: '-1.5%', market: 'Kolhapur', trend: 'down' },
+            { crop: 'Maize', price: '₹1,850', numericPrice: 1850, change: '+2.3%', market: 'Davangere', trend: 'up' },
+            { crop: 'Groundnut', price: '₹5,200', numericPrice: 5200, change: '+6.1%', market: 'Dharwad', trend: 'up' },
+            { crop: 'Soybean', price: '₹4,350', numericPrice: 4350, change: '+3.8%', market: 'Latur', trend: 'up' },
+            { crop: 'Chilli', price: '₹8,900', numericPrice: 8900, change: '+7.2%', market: 'Solapur', trend: 'up' },
+            { crop: 'Turmeric', price: '₹7,650', numericPrice: 7650, change: '-0.8%', market: 'Sangli', trend: 'down' }
+        ];
+
+        function renderPriceCards(items) {
+            const pricesGrid = document.getElementById('pricesGrid');
+            if (!pricesGrid) return;
+            if (!items.length) {
+                pricesGrid.innerHTML = `
+                    <div style="grid-column:1/-1;background:white;padding:2rem;border-radius:12px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,0.08);">
+                        <p style="font-size:1.05rem;color:#475569;margin-bottom:1rem;">No exact match in the local sample directory for that Crop + Mandi combination.</p>
+                        <button type="button" class="search-btn" onclick="resetMarketFilters()">Reset Filters & Show All</button>
+                    </div>
+                `;
                 return;
             }
-            
-            // Simulate search results
-            const searchResults = `
-                <div class="search-results">
-                    <h3>Search Results for ${crop}</h3>
-                    <div class="price-card">
-                        <div class="price-header">
-                            <span class="crop-name">${crop.charAt(0).toUpperCase() + crop.slice(1)}</span>
-                            <span class="price-change up">+3%</span>
-                        </div>
-                        <div class="current-price">₹${Math.floor(Math.random() * 1000) + 1500}</div>
-                        <div class="market-info">${market || 'Multiple Markets'}</div>
+            pricesGrid.innerHTML = items.map(item => `
+                <div class="price-card">
+                    <div class="price-header">
+                        <span class="crop-name">${item.crop}</span>
+                        <span class="price-change ${item.trend}">${item.change}</span>
                     </div>
+                    <div class="current-price">${item.price}</div>
+                    <div class="market-info">📍 ${item.market}</div>
                 </div>
-            `;
-            
-            document.getElementById('pricesGrid').innerHTML = searchResults;
+            `).join('');
+        }
+
+        function searchPrices() {
+            const crop = document.getElementById('cropSelect').value.trim().toLowerCase();
+            const market = document.getElementById('marketSelect').value.trim().toLowerCase();
+
+            if (!crop && !market) {
+                loadLivePrices();
+                if (typeof showToast === 'function') showToast('Showing all APMC sample commodity rates');
+                return;
+            }
+
+            const filtered = MARKET_PRICES_DATA.filter(item => {
+                const matchCrop = !crop || item.crop.toLowerCase() === crop;
+                const matchMarket = !market || item.market.toLowerCase().replace(/\s+/g, '-') === market || item.market.toLowerCase() === market;
+                return matchCrop && matchMarket;
+            });
+
+            renderPriceCards(filtered);
+            const grid = document.getElementById('pricesGrid');
+            if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function resetMarketFilters() {
+            document.getElementById('cropSelect').value = '';
+            document.getElementById('marketSelect').value = '';
+            loadLivePrices();
         }
 
         function initializePriceChart() {
@@ -727,49 +768,57 @@
             });
         }
 
+        function renderSavedAlerts() {
+            const listEl = document.getElementById('savedAlertsList');
+            if (!listEl) return;
+            const alerts = JSON.parse(localStorage.getItem('priceWatchAlerts') || '[]');
+            if (!alerts.length) {
+                listEl.innerHTML = '';
+                return;
+            }
+            listEl.innerHTML = '<h4 style="margin-bottom:0.5rem;color:#2c5530;">Saved Watchlist Alerts (Local Browser Storage)</h4>' +
+                alerts.map((a, idx) => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 0.9rem;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;margin-bottom:0.45rem;font-size:0.88rem;">
+                        <span><strong>${a.crop}</strong> target ≥ ₹${a.price}/qtl · 📱 ${a.phone}</span>
+                        <button type="button" onclick="removePriceAlert(${idx})" style="background:#FEE2E2;color:#B91C1C;border:none;border-radius:6px;padding:0.25rem 0.6rem;cursor:pointer;font-weight:600;">Remove</button>
+                    </div>
+                `).join('');
+        }
+
+        function removePriceAlert(idx) {
+            const alerts = JSON.parse(localStorage.getItem('priceWatchAlerts') || '[]');
+            alerts.splice(idx, 1);
+            localStorage.setItem('priceWatchAlerts', JSON.stringify(alerts));
+            renderSavedAlerts();
+        }
+
         function initializeAlertForm() {
+            renderSavedAlerts();
             const alertForm = document.querySelector('.alert-form');
             alertForm.addEventListener('submit', function(e) {
                 e.preventDefault();
                 
                 const crop = document.getElementById('alertCrop').value;
-                const price = document.getElementById('targetPrice').value;
-                const phone = document.getElementById('alertPhone').value;
-                
-                alert(`Price alert set for ${crop} at ₹${price}/quintal. You'll receive SMS at ${phone} when target is reached.`);
-                
+                const price = parseFloat(document.getElementById('targetPrice').value);
+                const phone = document.getElementById('alertPhone').value.trim();
+
+                const notify = (msg) => typeof showToast === 'function' ? showToast(msg, 4000) : alert(msg);
+                if (!crop) return notify('Please select a crop for the price alert.');
+                if (isNaN(price) || price <= 0) return notify('Please enter a positive target price per quintal.');
+                if (!/^\d{10}$/.test(phone)) return notify('Please enter a valid 10-digit mobile number.');
+
+                const alerts = JSON.parse(localStorage.getItem('priceWatchAlerts') || '[]');
+                alerts.push({ crop: crop.charAt(0).toUpperCase() + crop.slice(1), price: Math.round(price), phone });
+                localStorage.setItem('priceWatchAlerts', JSON.stringify(alerts));
+                renderSavedAlerts();
+                notify(`Saved local price watchlist alert for ${crop} at ₹${Math.round(price)}/quintal (live SMS requires backend service).`);
                 alertForm.reset();
             });
         }
 
-        // Load live prices from various markets
+        // Load prices dataset
         function loadLivePrices() {
-            const markets = [
-                { crop: 'Tomato', price: '₹2,850', change: '+5.2%', market: 'Bangalore', trend: 'up' },
-                { crop: 'Onion', price: '₹1,950', change: '-2.1%', market: 'Nashik', trend: 'down' },
-                { crop: 'Potato', price: '₹1,650', change: '+1.8%', market: 'Hassan', trend: 'up' },
-                { crop: 'Rice', price: '₹3,200', change: '+3.5%', market: 'Mandya', trend: 'up' },
-                { crop: 'Wheat', price: '₹2,450', change: '+0.5%', market: 'Tumkur', trend: 'up' },
-                { crop: 'Cotton', price: '₹6,800', change: '+4.2%', market: 'Nagpur', trend: 'up' },
-                { crop: 'Sugarcane', price: '₹3,100', change: '-1.5%', market: 'Kolhapur', trend: 'down' },
-                { crop: 'Maize', price: '₹1,850', change: '+2.3%', market: 'Davangere', trend: 'up' },
-                { crop: 'Groundnut', price: '₹5,200', change: '+6.1%', market: 'Dharwad', trend: 'up' },
-                { crop: 'Soybean', price: '₹4,350', change: '+3.8%', market: 'Latur', trend: 'up' },
-                { crop: 'Chilli', price: '₹8,900', change: '+7.2%', market: 'Solapur', trend: 'up' },
-                { crop: 'Turmeric', price: '₹7,650', change: '-0.8%', market: 'Sangli', trend: 'down' }
-            ];
-
-            const pricesGrid = document.getElementById('pricesGrid');
-            pricesGrid.innerHTML = markets.map(item => `
-                <div class="price-card">
-                    <div class="price-header">
-                        <span class="crop-name">${item.crop}</span>
-                        <span class="price-change ${item.trend}">${item.change}</span>
-                    </div>
-                    <div class="current-price">${item.price}</div>
-                    <div class="market-info">📍 ${item.market}</div>
-                </div>
-            `).join('');
+            renderPriceCards(MARKET_PRICES_DATA);
         }
     </script>
 </body>

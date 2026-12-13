@@ -3,11 +3,14 @@
  * Enterprise-grade fetch wrapper with timeouts, error normalization, and logging.
  */
 
-import { API_BASE_URL } from '../config.js';
+const globalApiBase =
+    (typeof window !== 'undefined' && window.API_CONFIG && window.API_CONFIG.BASE_URL)
+        ? `${window.API_CONFIG.BASE_URL}/api`
+        : 'http://localhost:5001/api';
 
 class ApiClient {
-    constructor(baseURL = API_BASE_URL) {
-        this.baseURL = baseURL || 'http://localhost:5000/api';
+    constructor(baseURL = globalApiBase) {
+        this.baseURL = baseURL;
         this.defaultTimeout = 15000; // 15 seconds
     }
 

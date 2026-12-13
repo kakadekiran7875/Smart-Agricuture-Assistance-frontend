@@ -126,7 +126,7 @@
                 <input type="number" id="phosphorus" value="42" min="0" max="200">
             </div>
             
-            <button class="test-btn" onclick="testCropRecommendation()">
+            <button type="button" class="test-btn" id="testCropBtn" onclick="testCropRecommendation()">
                 🔬 Test API Call
             </button>
         </div>
@@ -169,8 +169,16 @@ console.log(data.recommendedCrop); // "Rice" or "Wheat" or "Maize"
             const phosphorus = parseFloat(document.getElementById('phosphorus').value);
             const resultBox = document.getElementById('resultBox');
             const resultContent = document.getElementById('resultContent');
+            const btn = document.getElementById('testCropBtn');
+
+            if (isNaN(nitrogen) || isNaN(phosphorus) || nitrogen < 0 || phosphorus < 0) {
+                resultBox.className = 'result-box show error-box';
+                resultContent.innerHTML = '<p>❌ Please enter valid non-negative numeric values for Nitrogen and Phosphorus.</p>';
+                return;
+            }
             
             // Show loading
+            if (btn) btn.disabled = true;
             resultBox.className = 'result-box show';
             resultContent.innerHTML = '<p>⏳ Loading...</p>';
             
@@ -183,7 +191,8 @@ console.log(data.recommendedCrop); // "Rice" or "Wheat" or "Maize"
                     body: JSON.stringify({ 
                         nitrogen: nitrogen, 
                         phosphorus: phosphorus 
-                    })
+                    }),
+                    signal: AbortSignal.timeout(5000)
                 });
                 
                 if (!response.ok) {
@@ -233,6 +242,8 @@ console.log(data.recommendedCrop); // "Rice" or "Wheat" or "Maize"
                 `;
                 
                 console.error('❌ API Error:', error);
+            } finally {
+                if (btn) btn.disabled = false;
             }
         }
         

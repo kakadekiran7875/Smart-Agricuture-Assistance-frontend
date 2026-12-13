@@ -247,7 +247,10 @@
                 </div>
             </div>
 
-            <button class="predict-btn" onclick="predictYield()">Predict Yield 📊</button>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                <button type="button" class="predict-btn" onclick="predictYield()" style="flex:2;min-width:180px;">Predict Yield 📊</button>
+                <button type="button" class="predict-btn" onclick="resetYieldForm()" style="flex:1;min-width:120px;background:#64748B;">Reset ↺</button>
+            </div>
         </div>
 
         <!-- Results Section -->
@@ -315,7 +318,7 @@
         };
 
         function predictYield() {
-            // Get input values
+            // Get and validate input values
             const crop = document.getElementById('cropType').value;
             const farmSize = parseFloat(document.getElementById('farmSize').value);
             const nitrogen = parseFloat(document.getElementById('nitrogen').value);
@@ -324,6 +327,19 @@
             const rainfall = parseFloat(document.getElementById('rainfall').value);
             const temperature = parseFloat(document.getElementById('temperature').value);
             const soilPH = parseFloat(document.getElementById('soilPH').value);
+
+            const showErr = (msg) => typeof showToast === 'function' ? showToast('⚠️ ' + msg, 3500) : alert(msg);
+            if (!cropData[crop]) return showErr('Please select a valid crop.');
+            if (isNaN(farmSize) || farmSize <= 0) return showErr('Farm size must be greater than 0 hectares.');
+            if ([nitrogen, phosphorus, potassium, rainfall, temperature, soilPH].some(v => isNaN(v))) {
+                return showErr('Please fill all soil and weather numeric fields.');
+            }
+            if (nitrogen < 0 || phosphorus < 0 || potassium < 0 || rainfall < 0) {
+                return showErr('Nutrients and rainfall cannot be negative.');
+            }
+            if (soilPH < 0 || soilPH > 14) {
+                return showErr('Soil pH must be between 0 and 14.');
+            }
 
             // Get crop data
             const cropInfo = cropData[crop];
@@ -427,6 +443,19 @@
             // Display recommendations
             const listHTML = recommendations.map(rec => `<div class="recommendation-item">${rec}</div>`).join('');
             document.getElementById('recommendationsList').innerHTML = listHTML;
+        }
+
+        function resetYieldForm() {
+            document.getElementById('cropType').value = 'rice';
+            document.getElementById('farmSize').value = '2';
+            document.getElementById('season').value = 'kharif';
+            document.getElementById('nitrogen').value = '80';
+            document.getElementById('phosphorus').value = '40';
+            document.getElementById('potassium').value = '40';
+            document.getElementById('rainfall').value = '800';
+            document.getElementById('temperature').value = '25';
+            document.getElementById('soilPH').value = '6.5';
+            document.getElementById('resultsSection').classList.remove('show');
         }
     </script>
 

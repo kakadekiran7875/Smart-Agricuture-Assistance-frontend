@@ -202,24 +202,27 @@
 
             <!-- Scheme Categories -->
             <section class="scheme-categories">
-                <h2>Scheme Categories</h2>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+                    <h2>Scheme Categories</h2>
+                    <button type="button" id="showAllSchemesBtn" onclick="filterSchemes('all', null)" style="background:#E8F5E8;color:#166534;border:1px solid #86EFAC;padding:0.45rem 1rem;border-radius:999px;font-weight:600;cursor:pointer;">Show All Schemes</button>
+                </div>
                 <div class="categories-grid">
-                    <div class="category-card" onclick="filterSchemes('seeds')">
+                    <div class="category-card" role="button" tabindex="0" onclick="filterSchemes('seeds', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterSchemes('seeds', this);}">
                         <div class="category-icon">🌱</div>
                         <h3>Seeds & Fertilizers</h3>
                         <p>Subsidies on quality seeds and fertilizers</p>
                     </div>
-                    <div class="category-card" onclick="filterSchemes('equipment')">
+                    <div class="category-card" role="button" tabindex="0" onclick="filterSchemes('equipment', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterSchemes('equipment', this);}">
                         <div class="category-icon">🚜</div>
                         <h3>Farm Equipment</h3>
                         <p>Machinery and equipment subsidies</p>
                     </div>
-                    <div class="category-card" onclick="filterSchemes('irrigation')">
+                    <div class="category-card" role="button" tabindex="0" onclick="filterSchemes('irrigation', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterSchemes('irrigation', this);}">
                         <div class="category-icon">💧</div>
                         <h3>Irrigation</h3>
                         <p>Water conservation and irrigation support</p>
                     </div>
-                    <div class="category-card" onclick="filterSchemes('insurance')">
+                    <div class="category-card" role="button" tabindex="0" onclick="filterSchemes('insurance', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterSchemes('insurance', this);}">
                         <div class="category-icon">🛡️</div>
                         <h3>Crop Insurance</h3>
                         <p>Risk protection and insurance schemes</p>
@@ -272,6 +275,7 @@
                         </div>
                         <button type="submit" class="check-btn">Check Eligibility</button>
                     </form>
+                    <div id="eligibilityResultsContainer"></div>
                 </div>
             </section>
 
@@ -770,7 +774,7 @@
             let schemesHTML = '';
             schemesToShow.forEach(scheme => {
                 schemesHTML += `
-                    <div class="scheme-card" onclick="showSchemeDetails(${scheme.id})">
+                    <div class="scheme-card" role="button" tabindex="0" onclick="showSchemeDetails(${scheme.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showSchemeDetails(${scheme.id});}">
                         <div class="scheme-header">
                             <div>
                                 <div class="scheme-title">${scheme.title}</div>
@@ -788,14 +792,16 @@
             schemesGrid.innerHTML = schemesHTML;
         }
 
-        function filterSchemes(category) {
+        function filterSchemes(category, cardEl) {
             loadSchemes(category);
             
-            // Update active category
+            // Update active category without relying on implicit window.event
             document.querySelectorAll('.category-card').forEach(card => {
                 card.style.borderColor = 'transparent';
             });
-            event.target.closest('.category-card').style.borderColor = '#FF9800';
+            if (cardEl && cardEl.style) {
+                cardEl.style.borderColor = '#FF9800';
+            }
         }
 
         function showSchemeDetails(schemeId) {
@@ -862,6 +868,7 @@
 
         function showEligibilityResults(eligibleSchemeIds) {
             const form = document.getElementById('eligibilityForm');
+            const out = document.getElementById('eligibilityResultsContainer');
             const eligibleSchemes = schemes.all.filter(scheme => eligibleSchemeIds.includes(scheme.id));
             
             let resultsHTML = `
@@ -879,14 +886,32 @@
             });
             
             resultsHTML += `
-                    <button class="check-btn" style="margin-top: 1rem;" onclick="location.reload()">
+                    <button type="button" class="check-btn" style="margin-top: 1rem;" onclick="resetEligibilityCheck()">
                         Check Again
                     </button>
                 </div>
             `;
             
-            form.innerHTML = resultsHTML;
+            if (form) form.style.display = 'none';
+            if (out) out.innerHTML = resultsHTML;
         }
+
+        function resetEligibilityCheck() {
+            const form = document.getElementById('eligibilityForm');
+            const out = document.getElementById('eligibilityResultsContainer');
+            if (out) out.innerHTML = '';
+            if (form) {
+                form.reset();
+                form.style.display = 'block';
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('schemeModal');
+                if (modal && modal.style.display === 'block') modal.style.display = 'none';
+            }
+        });
     </script>
 </body>
 

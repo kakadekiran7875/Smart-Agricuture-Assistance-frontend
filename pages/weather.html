@@ -930,6 +930,18 @@
             loadWeatherData();
             showCropWeather('tomato');
             initializeWeatherChart();
+
+            // Make clickable city weather rows keyboard accessible
+            document.querySelectorAll('.city-weather').forEach(el => {
+                el.setAttribute('role', 'button');
+                el.setAttribute('tabindex', '0');
+                el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        el.click();
+                    }
+                });
+            });
         });
 
         function updateLastUpdated() {
@@ -1004,35 +1016,78 @@
             forecastGrid.innerHTML = forecastHTML;
         }
 
+        const offlineCityWeather = {
+            Bangalore: { temp: 28, icon: '🌤️', condition: 'Partly Cloudy', hum: '65%', wind: '12 km/h', rain: '0 mm' },
+            Mysore: { temp: 27, icon: '☀️', condition: 'Sunny', hum: '58%', wind: '10 km/h', rain: '0 mm' },
+            Hubli: { temp: 30, icon: '☀️', condition: 'Warm & Clear', hum: '52%', wind: '14 km/h', rain: '0 mm' },
+            Mangalore: { temp: 29, icon: '🌧️', condition: 'Coastal Showers', hum: '84%', wind: '18 km/h', rain: '14 mm' },
+            Mumbai: { temp: 32, icon: '☀️', condition: 'Humid & Sunny', hum: '76%', wind: '16 km/h', rain: '0 mm' },
+            Pune: { temp: 29, icon: '🌤️', condition: 'Partly Cloudy', hum: '62%', wind: '12 km/h', rain: '2 mm' },
+            Nagpur: { temp: 31, icon: '☀️', condition: 'Hot & Dry', hum: '42%', wind: '11 km/h', rain: '0 mm' },
+            Nashik: { temp: 30, icon: '☁️', condition: 'Cloudy', hum: '68%', wind: '13 km/h', rain: '4 mm' },
+            Chennai: { temp: 33, icon: '☀️', condition: 'Warm', hum: '70%', wind: '15 km/h', rain: '0 mm' },
+            Coimbatore: { temp: 28, icon: '🌤️', condition: 'Breezy', hum: '64%', wind: '17 km/h', rain: '0 mm' },
+            Madurai: { temp: 32, icon: '☀️', condition: 'Sunny', hum: '55%', wind: '12 km/h', rain: '0 mm' },
+            Salem: { temp: 30, icon: '☁️', condition: 'Cloudy', hum: '60%', wind: '11 km/h', rain: '2 mm' },
+            Kochi: { temp: 30, icon: '🌧️', condition: 'Light Rain', hum: '85%', wind: '16 km/h', rain: '12 mm' },
+            Trivandrum: { temp: 31, icon: '🌤️', condition: 'Partly Cloudy', hum: '78%', wind: '14 km/h', rain: '3 mm' },
+            Kozhikode: { temp: 29, icon: '🌧️', condition: 'Showers', hum: '83%', wind: '15 km/h', rain: '10 mm' },
+            Thrissur: { temp: 30, icon: '☁️', condition: 'Overcast', hum: '80%', wind: '13 km/h', rain: '6 mm' },
+            Visakhapatnam: { temp: 31, icon: '☀️', condition: 'Coastal Breeze', hum: '72%', wind: '16 km/h', rain: '0 mm' },
+            Vijayawada: { temp: 33, icon: '☀️', condition: 'Hot & Sunny', hum: '58%', wind: '12 km/h', rain: '0 mm' },
+            Tirupati: { temp: 30, icon: '🌤️', condition: 'Partly Cloudy', hum: '63%', wind: '11 km/h', rain: '0 mm' },
+            Guntur: { temp: 32, icon: '☀️', condition: 'Sunny', hum: '56%', wind: '13 km/h', rain: '0 mm' },
+            Hyderabad: { temp: 32, icon: '☀️', condition: 'Clear Sky', hum: '50%', wind: '12 km/h', rain: '0 mm' },
+            Warangal: { temp: 31, icon: '🌤️', condition: 'Partly Cloudy', hum: '54%', wind: '10 km/h', rain: '0 mm' },
+            Nizamabad: { temp: 30, icon: '☁️', condition: 'Cloudy', hum: '61%', wind: '11 km/h', rain: '2 mm' },
+            Karimnagar: { temp: 31, icon: '☀️', condition: 'Sunny', hum: '53%', wind: '12 km/h', rain: '0 mm' }
+        };
+
         // Load weather for selected city
         async function loadCityWeather(cityName) {
+            // Update active styling on selected city
+            document.querySelectorAll('.city-weather').forEach(el => {
+                const nameEl = el.querySelector('.city-name');
+                el.style.outline = (nameEl && nameEl.textContent.trim() === cityName) ? '2px solid #16A34A' : 'none';
+            });
+            document.getElementById('selectedCity').textContent = cityName;
+            const headerH2 = document.querySelector('.weather-header h2');
+            if (headerH2) headerH2.textContent = `Current Weather - ${cityName}`;
+
+            // Immediately render matched regional sample so farmer gets instant feedback even before backend responds
+            const info = offlineCityWeather[cityName] || { temp: 29, icon: '🌤️', condition: 'Partly Cloudy (Sample)', hum: '65%', wind: '12 km/h', rain: '0 mm' };
+            const iconEl = document.querySelector('.main-weather .weather-icon');
+            const tempEl = document.querySelector('.main-weather .temperature');
+            const condEl = document.querySelector('.main-weather .condition');
+            if (iconEl) iconEl.textContent = info.icon;
+            if (tempEl) tempEl.textContent = `${info.temp}°C`;
+            if (condEl) condEl.textContent = info.condition;
+            const detailVals = document.querySelectorAll('.weather-details .detail-value');
+            if (detailVals.length >= 3) {
+                detailVals[0].textContent = info.hum;
+                detailVals[1].textContent = info.wind;
+                detailVals[2].textContent = info.rain;
+            }
+            loadForecastDemo();
+
             try {
-                // Update selected city display
-                document.getElementById('selectedCity').textContent = cityName;
-                document.querySelector('.weather-header h2').textContent = `Current Weather - ${cityName}`;
-                
-                // Fetch weather data for selected city
                 const config = window.API_CONFIG 
                     ? { API_BASE_URL: `${window.API_CONFIG.BASE_URL}/api` }
                     : { API_BASE_URL: 'http://localhost:5001/api' };
-                const response = await fetch(`${config.API_BASE_URL}/weather/${cityName}`);
+                const response = await fetch(`${config.API_BASE_URL}/weather/${encodeURIComponent(cityName)}`, {
+                    signal: AbortSignal.timeout(3000)
+                });
                 
-                if (!response.ok) {
-                    throw new Error('Weather API failed');
+                if (response.ok) {
+                    const data = await response.json();
+                    displayWeatherData(data);
+                    loadForecast(data);
                 }
-                
-                const data = await response.json();
-                displayWeatherData(data);
-                loadForecast(data);
-                
-                // Scroll to forecast section
-                document.querySelector('.forecast-section').scrollIntoView({ behavior: 'smooth' });
             } catch (error) {
-                console.error('❌ City Weather Error:', error);
-                // Show demo data for selected city
-                document.getElementById('selectedCity').textContent = cityName;
-                loadForecastDemo();
+                console.warn('Weather API offline, showing sample regional profile:', error.message);
             }
+            const currentSection = document.querySelector('.current-weather');
+            if (currentSection) currentSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
         // Demo data fallback
@@ -1071,7 +1126,7 @@
 
         function showCropWeather(crop, btn) {
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            const activeBtn = btn || (typeof event !== 'undefined' && event && event.target) || document.querySelector('.tab-btn');
+            const activeBtn = btn || document.querySelector(`.tab-btn[onclick*="'${crop}'"]`) || document.querySelector('.tab-btn');
             if (activeBtn && activeBtn.classList) activeBtn.classList.add('active');
             
             const cropWeatherContent = document.getElementById('cropWeatherContent');

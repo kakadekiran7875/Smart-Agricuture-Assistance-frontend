@@ -313,7 +313,7 @@
             </div>
 
             <div style="text-align: center;">
-                <button class="detect-btn" onclick="resetForm()" style="max-width: 300px; margin-top: 1rem;">
+                <button type="button" class="detect-btn" onclick="resetForm()" style="max-width: 300px; margin-top: 1rem;">
                     🔄 Check Another Crop
                 </button>
                 <br>
@@ -345,7 +345,8 @@
             });
 
             if (symptoms.length === 0) {
-                alert('Please select at least one symptom!');
+                if (typeof showToast === 'function') showToast('Please select at least one symptom!', 3500);
+                else alert('Please select at least one symptom!');
                 return;
             }
 
@@ -372,7 +373,7 @@
                 console.error('Error:', error);
                 loading.classList.remove('show');
                 detectBtn.disabled = false;
-                alert('An error occurred. Please check your connection and try again.');
+                if (typeof showToast === 'function') showToast('An error occurred. Please check your connection and try again.', 4000);
             }
         });
 
