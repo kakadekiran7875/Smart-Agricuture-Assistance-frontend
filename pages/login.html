@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{var _l=localStorage.getItem('preferredLanguage');if(!['en','mr','hi'].includes(_l)){_l='en';localStorage.setItem('preferredLanguage','en');}document.documentElement.lang=_l;}catch(e){}</script>
     <title>Farmer Login | शेतकरी लॉगिन - Smart Agriculture Assistant</title>
     <meta name="description" content="Login to your Smart Agriculture Assistant (स्मार्ट कृषी सहाय्यक) account to access personalized farm dashboard, soil analytics, weather alerts and market rates.">
     <link rel="icon" type="image/png" href="../assets/images/logo.png">
@@ -21,7 +22,7 @@
     <header class="site-header" id="siteHeader">
         <div class="container header-container">
             <!-- Brand Logo & Typography -->
-            <a href="../index.html" class="header-brand" aria-label="Smart Agriculture Assistant" title="Smart Agriculture Assistant - स्मार्ट कृषी सहाय्यक">
+            <a href="../index.html" class="header-brand" title="Smart Agriculture Assistant - स्मार्ट कृषी सहाय्यक">
                 <img src="../assets/images/logo.png" alt="Smart Agriculture Assistant Logo" class="brand-logo-img">
                 <div class="brand-text-wrap">
                     <span class="brand-title">Smart Agriculture Assistant</span>
@@ -59,6 +60,37 @@
             </div>
         </div>
     </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer-overlay" id="mobileDrawerOverlay"></div>
+    <aside class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+        <div class="drawer-header">
+            <div class="header-brand">
+                <img src="../assets/images/logo.png" alt="Smart Agriculture Assistant Logo" class="brand-logo-img" style="height: 42px; width: 42px;">
+                <div class="brand-text-wrap">
+                    <span class="brand-title" style="font-size: 0.95rem;">Smart Agriculture Assistant</span>
+                    <span class="brand-subtitle-mr" style="font-size: 0.7rem;">स्मार्ट कृषी सहाय्यक</span>
+                </div>
+            </div>
+            <button class="drawer-close-btn" id="drawerCloseBtn" aria-label="Close Navigation">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <nav class="drawer-nav">
+            <a href="../index.html" class="nav-link">Home</a>
+            <a href="../index.html#about" class="nav-link">About Us</a>
+            <a href="crop-recommendation.html" class="nav-link">Crop Guide</a>
+            <a href="diagnosis.html" class="nav-link">Disease Doctor</a>
+            <a href="weather.html" class="nav-link">Weather</a>
+            <a href="market.html" class="nav-link">Mandi Rates</a>
+            <a href="../index.html#contact" class="nav-link">Contact</a>
+        </nav>
+        <div class="drawer-footer">
+            <a href="register.html" class="btn btn-primary btn-block" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; text-decoration: none;">
+                <i class="fa-solid fa-user-plus"></i> Create Free Account
+            </a>
+        </div>
+    </aside>
 
     <!-- Main Login Content -->
     <main class="auth-page-wrapper">
@@ -150,9 +182,50 @@
     <!-- Scripts -->
     <script src="../assets/js/config.js"></script>
     <script src="../assets/js/services/authService.js"></script>
+    <script src="../assets/js/i18n/translations.bundle.js"></script>
+    <script src="../assets/js/i18n/i18n.js"></script>
+    <script src="../assets/js/i18n/back-button.js"></script>
     <script src="../assets/js/script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            const alertBanner = document.getElementById('loginAlertBanner');
+
+            function showLoginAlert(type, text, actionLink) {
+                alertBanner.className = `auth-alert-banner ${type} active`;
+                alertBanner.innerHTML = '';
+                const icon = document.createElement('i');
+                icon.className = type === 'success'
+                    ? 'fa-solid fa-circle-check auth-alert-icon'
+                    : (type === 'warning' ? 'fa-solid fa-circle-info auth-alert-icon' : 'fa-solid fa-circle-exclamation auth-alert-icon');
+                const msgWrap = document.createElement('div');
+                msgWrap.textContent = text;
+                if (actionLink) {
+                    const space = document.createTextNode(' ');
+                    msgWrap.appendChild(space);
+                    msgWrap.appendChild(actionLink);
+                }
+                alertBanner.appendChild(icon);
+                alertBanner.appendChild(msgWrap);
+            }
+
+            // Show notice if already authenticated
+            function renderAlreadyAuthNotice() {
+                if (window.AuthService && window.AuthService.isAuthenticated()) {
+                    const currentUser = window.AuthService.getCurrentUser();
+                    const displayName = (currentUser && (currentUser.fullName || currentUser.name)) || 'Farmer';
+                    const dashLink = document.createElement('a');
+                    dashLink.href = 'dashboard.html';
+                    dashLink.style.cssText = 'font-weight: 700; text-decoration: underline; color: inherit;';
+                    dashLink.textContent = window.AgriI18n ? window.AgriI18n.t('authentication.goToDashboard') : 'Go to Dashboard →';
+                    const msgText = window.AgriI18n
+                        ? window.AgriI18n.t('authentication.alreadyLoggedInAs', { name: displayName })
+                        : `You are already logged in as ${displayName}.`;
+                    showLoginAlert('success', msgText, dashLink);
+                }
+            }
+            renderAlreadyAuthNotice();
+            window.addEventListener('languageChanged', renderAlreadyAuthNotice);
+
             // Password toggle
             const toggleBtn = document.querySelector('.btn-password-toggle');
             if (toggleBtn) {
@@ -173,23 +246,41 @@
             // Submit handler
             const form = document.getElementById('farmerLoginForm');
             const submitBtn = document.getElementById('btnLoginSubmit');
-            const alertBanner = document.getElementById('loginAlertBanner');
+            const idInput = document.getElementById('loginIdentifier');
+            const passInput = document.getElementById('loginPassword');
+            const idError = document.getElementById('loginIdentifierError');
+            const passError = document.getElementById('loginPasswordError');
+
+            idInput.addEventListener('input', () => {
+                idInput.classList.remove('is-invalid');
+                idError.classList.remove('active');
+            });
+            passInput.addEventListener('input', () => {
+                passInput.classList.remove('is-invalid');
+                passError.classList.remove('active');
+            });
+
+            function getSafeRedirectUrl() {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const target = params.get('redirect');
+                    if (target && !target.includes('://') && !target.startsWith('//') && /^[a-zA-Z0-9_.\-/]+$/.test(target)) {
+                        return target;
+                    }
+                } catch (_) {}
+                return 'dashboard.html';
+            }
 
             form.addEventListener('submit', async (e) => {
                 e.preventDefault();
 
-                const idInput = document.getElementById('loginIdentifier');
-                const passInput = document.getElementById('loginPassword');
-                const idError = document.getElementById('loginIdentifierError');
-                const passError = document.getElementById('loginPasswordError');
-
                 const identifier = idInput.value.trim();
-                const password = passInput.value.trim();
+                const password = passInput.value;
 
                 let valid = true;
                 if (!identifier) {
                     idInput.classList.add('is-invalid');
-                    idError.textContent = 'Please enter your mobile number or email';
+                    idError.textContent = window.AgriI18n ? window.AgriI18n.t('validation.reqIdentifier') : 'Please enter your mobile number or email';
                     idError.classList.add('active');
                     valid = false;
                 } else {
@@ -197,9 +288,9 @@
                     idError.classList.remove('active');
                 }
 
-                if (!password) {
+                if (!password.trim()) {
                     passInput.classList.add('is-invalid');
-                    passError.textContent = 'Please enter your password';
+                    passError.textContent = window.AgriI18n ? window.AgriI18n.t('validation.reqPassword') : 'Please enter your password';
                     passError.classList.add('active');
                     valid = false;
                 } else {
@@ -211,21 +302,25 @@
 
                 const origHtml = submitBtn.innerHTML;
                 submitBtn.disabled = true;
-                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating...';
+                const authText = window.AgriI18n ? window.AgriI18n.t('authentication.authenticating') : 'Authenticating...';
+                submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${authText}`;
                 alertBanner.className = 'auth-alert-banner';
                 alertBanner.innerHTML = '';
 
                 try {
-                    const data = await window.AuthService.login(identifier, password);
-                    alertBanner.className = 'auth-alert-banner success active';
-                    alertBanner.innerHTML = '<i class="fa-solid fa-circle-check auth-alert-icon"></i> <div>Login successful! Redirecting to dashboard...</div>';
+                    if (!window.AuthService || typeof window.AuthService.login !== 'function') {
+                        throw new Error(window.AgriI18n ? window.AgriI18n.t('errors.authServiceMissing') : 'Authentication service failed to load. Please refresh the page.');
+                    }
+                    await window.AuthService.login(identifier, password);
+                    showLoginAlert('success', window.AgriI18n ? window.AgriI18n.t('authentication.loginSuccessRedirect') : 'Login successful! Redirecting to dashboard...');
+                    const redirectUrl = getSafeRedirectUrl();
                     setTimeout(() => {
-                        window.location.href = 'dashboard.html';
+                        window.location.href = redirectUrl;
                     }, 800);
                 } catch (err) {
                     console.error('Login error:', err);
-                    alertBanner.className = 'auth-alert-banner danger active';
-                    alertBanner.innerHTML = `<i class="fa-solid fa-circle-exclamation auth-alert-icon"></i> <div>${err.message || 'Invalid mobile number or password.'}</div>`;
+                    const localizedErr = window.AgriI18n ? window.AgriI18n.localizeError(err) : (err.message || 'Invalid mobile number or password.');
+                    showLoginAlert('danger', localizedErr);
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = origHtml;
                 }

@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{var _l=localStorage.getItem('preferredLanguage');if(!['en','mr','hi'].includes(_l)){_l='en';localStorage.setItem('preferredLanguage','en');}document.documentElement.lang=_l;}catch(e){}</script>
     <title>Farmer Registration | शेतकरी नोंदणी - Smart Agriculture Assistant</title>
     <meta name="description" content="Create your free farmer account on Smart Agriculture Assistant (स्मार्ट कृषी सहाय्यक) for personalized crop advisory, weather forecasts, disease detection, and mandi prices.">
     <link rel="icon" type="image/png" href="../assets/images/logo.png">
@@ -21,7 +22,7 @@
     <header class="site-header" id="siteHeader">
         <div class="container header-container">
             <!-- Brand Logo & Typography -->
-            <a href="../index.html" class="header-brand" aria-label="Smart Agriculture Assistant" title="Smart Agriculture Assistant - स्मार्ट कृषी सहाय्यक">
+            <a href="../index.html" class="header-brand" title="Smart Agriculture Assistant - स्मार्ट कृषी सहाय्यक">
                 <img src="../assets/images/logo.png" alt="Smart Agriculture Assistant Logo" class="brand-logo-img">
                 <div class="brand-text-wrap">
                     <span class="brand-title">Smart Agriculture Assistant</span>
@@ -200,33 +201,33 @@
             </div>
 
             <!-- Stepper Progress Bar -->
-            <div class="auth-stepper" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1">
+            <div class="auth-stepper" aria-label="Registration Steps">
                 <div class="stepper-track-line">
-                    <div class="stepper-progress-fill" id="stepperProgressFill"></div>
+                    <div class="stepper-progress-fill" id="stepperProgressFill" role="progressbar" aria-label="Registration progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1"></div>
                 </div>
 
                 <!-- Step 1 Indicator -->
-                <button type="button" class="stepper-step-item active" id="stepperItem1" aria-label="Step 1: Account Details">
+                <button type="button" class="stepper-step-item active" id="stepperItem1">
                     <div class="step-circle">1</div>
-                    <span class="step-label">Account Details<br><small>खाते माहिती</small></span>
+                    <span class="step-label" data-i18n="authentication.step1Pill">Account Details</span>
                 </button>
 
                 <!-- Step 2 Indicator -->
-                <button type="button" class="stepper-step-item" id="stepperItem2" aria-label="Step 2: Location">
+                <button type="button" class="stepper-step-item" id="stepperItem2">
                     <div class="step-circle">2</div>
-                    <span class="step-label">Location<br><small>स्थान माहिती</small></span>
+                    <span class="step-label" data-i18n="authentication.step2Pill">Location</span>
                 </button>
 
                 <!-- Step 3 Indicator -->
-                <button type="button" class="stepper-step-item" id="stepperItem3" aria-label="Step 3: Farm Profile">
+                <button type="button" class="stepper-step-item" id="stepperItem3">
                     <div class="step-circle">3</div>
-                    <span class="step-label">Farm Profile<br><small>शेती माहिती</small></span>
+                    <span class="step-label" data-i18n="authentication.step3Pill">Farm Profile</span>
                 </button>
 
                 <!-- Step 4 Indicator -->
-                <button type="button" class="stepper-step-item" id="stepperItem4" aria-label="Step 4: Review and Submit">
+                <button type="button" class="stepper-step-item" id="stepperItem4">
                     <div class="step-circle">4</div>
-                    <span class="step-label">Review & Submit<br><small>पडताळणी</small></span>
+                    <span class="step-label" data-i18n="authentication.step4Pill">Review & Submit</span>
                 </button>
             </div>
 
@@ -874,6 +875,9 @@
     <!-- Scripts -->
     <script src="../assets/js/config.js"></script>
     <script src="../assets/js/services/authService.js"></script>
+        <script src="../assets/js/i18n/translations.bundle.js"></script>
+    <script src="../assets/js/i18n/i18n.js"></script>
+    <script src="../assets/js/i18n/back-button.js"></script>
     <script src="../assets/js/script.js"></script>
     <script src="../assets/js/register.js"></script>
 </body>

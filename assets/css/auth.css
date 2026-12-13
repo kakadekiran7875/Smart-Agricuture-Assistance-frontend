@@ -5,16 +5,16 @@
  */
 
 :root {
-  --auth-primary: #228B22;
+  --auth-primary: #1B7A1B;
   --auth-primary-dark: #14532D;
-  --auth-primary-light: #4CAF50;
+  --auth-primary-light: #2E9B33;
   --auth-accent-light: #EAF7EC;
   --auth-bg-main: #F8FAF8;
   --auth-surface: #FFFFFF;
   --auth-text-dark: #1F2937;
-  --auth-text-muted: #64748B;
+  --auth-text-muted: #475569;
   --auth-border: #E5E7EB;
-  --auth-border-focus: #228B22;
+  --auth-border-focus: #1B7A1B;
   --auth-danger: #DC2626;
   --auth-success: #16A34A;
   --auth-warning: #D97706;
@@ -1049,4 +1049,21 @@ body.dark-mode {
     padding: 0.7rem 1.2rem;
     font-size: 0.88rem;
   }
+}
+
+.auth-page-wrapper .smart-back-bar--auth {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto 1rem;
+  padding: 0 0.25rem;
+}
+
+.auth-page-wrapper {
+  flex-direction: column;
+}
+
+.label-mr,
+.auth-title-mr,
+.step-label-mr {
+  display: none;
 }

@@ -4,20 +4,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{var _l=localStorage.getItem('preferredLanguage');if(!['en','mr','hi'].includes(_l)){_l='en';localStorage.setItem('preferredLanguage','en');}document.documentElement.lang=_l;}catch(e){}</script>
     <title>Find Nearby Krushi Kendra & Fertilizer Stores - Smart Agriculture Assistant | कृषी केंद्र शोधा</title>
     <meta name="description" content="Locate authorized seed distributors, fertilizer outlets, and agrochemical dealers in your district.">
-    <link rel="icon" type="image/png" href="../assets/images/logo.png"><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.4z'/></svg>">
+    <link rel="icon" type="image/png" href="../assets/images/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 
 <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <!-- Professional Site Header -->
     <header class="site-header" id="siteHeader">
         <div class="container header-container">
             <!-- Left Section: Brand Logo & Identity -->
-            <a href="../index.html" class="header-brand" aria-label="Smart Agriculture Assistant" title="Smart Agriculture Assistant - स्मार्ट कृषी सहाय्यक">
+            <a href="../index.html" class="header-brand" title="Smart Agriculture Assistant - स्मार्ट कृषी सहाय्यक">
                 <img src="../assets/images/logo.png" alt="Smart Agriculture Assistant Logo" class="brand-logo-img">
                 <div class="brand-text-wrap">
                     <span class="brand-title">Smart Agriculture Assistant</span>
@@ -103,7 +106,7 @@
 
                 <!-- Theme Switcher -->
                 <button class="theme-toggle-btn" onclick="toggleDarkMode()" title="Toggle Dark/Light Mode" aria-label="Toggle Dark Mode">
-                    <i class="fa-solid fa-moon"></i>
+                    <i class="fa-solid fa-moon" id="themeIcon"></i>
                 </button>
 
                 <!-- Login Button -->
@@ -152,10 +155,10 @@
             <a href="../index.html#contact" class="nav-link"><i class="fa-solid fa-envelope"></i> Contact Us</a>
         </nav>
         <div class="drawer-footer">
-            <a href="../index.html" class="btn btn-primary btn-block">
+            <a href="register.html" class="btn btn-primary btn-block">
                 <i class="fa-solid fa-user-plus"></i> Register
             </a>
-            <a href="../index.html" class="btn btn-outline btn-block">
+            <a href="login.html" class="btn btn-outline btn-block">
                 <i class="fa-solid fa-arrow-right-to-bracket"></i> Login
             </a>
         </div>
@@ -174,7 +177,7 @@
         </div>
     </section>
 
-    <main class="page-content">
+    <main id="main-content" class="page-content">
         <div class="container">
             <!-- Location Search -->
             <section class="location-search">
@@ -186,12 +189,12 @@
                         </button>
                         <div class="or-divider">OR</div>
                         <div class="manual-location">
-                            <input type="text" id="locationInput" placeholder="Enter your location (e.g., Bangalore)">
+                            <input type="text" id="locationInput" aria-label="Enter your location" placeholder="Enter your location (e.g., Bangalore)">
                             <button class="search-btn" onclick="searchByLocation()">Search</button>
                         </div>
                     </div>
                     <div class="filters">
-                        <label>Store Type:</label>
+                        <label for="storeType">Store Type:</label>
                         <select id="storeType">
                             <option value="all">All Stores</option>
                             <option value="seeds">Seeds & Nursery</option>
@@ -200,7 +203,7 @@
                             <option value="equipment">Farm Equipment</option>
                             <option value="organic">Organic Products</option>
                         </select>
-                        <label>Radius:</label>
+                        <label for="searchRadius">Radius:</label>
                         <select id="searchRadius">
                             <option value="5">5 km</option>
                             <option value="10" selected>10 km</option>
@@ -238,7 +241,7 @@
                 <div class="map-card">
                     <h2>📍 Store Locations on Map</h2>
                     <div id="storeMap" class="store-map">
-                        <p style="text-align: center; padding: 2rem; color: #666;">
+                        <p style="text-align: center; padding: 2rem; color: #475569;">
                             Map will be displayed here when stores are found
                         </p>
                     </div>
@@ -302,15 +305,15 @@
     </footer>
 
     <!-- Floating AI Assistant Trigger & Drawer -->
-    <div class="ai-floating-trigger" onclick="toggleAIChat()" title="AI Farming Assistant">
+    <button type="button" class="ai-floating-trigger" aria-label="Open AI Farming Assistant" onclick="toggleAIChat()" title="AI Farming Assistant">
         <i class="fa-solid fa-robot"></i>
         <div class="ai-floating-pulse"></div>
-    </div>
+    </button>
 
     <div class="ai-drawer-chatbox" id="aiChatbox">
         <div class="ai-chat-head">
             <h4 style="font-size: 0.95rem; margin: 0; color: #fff;">AI Agriculture Specialist</h4>
-            <button onclick="toggleAIChat()" style="color: #fff; font-size: 1.1rem;"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" onclick="toggleAIChat()" style="color: #fff; font-size: 1.1rem;" aria-label="Close Chat"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="ai-chat-messages-container" id="chatMessages">
             <div class="chat-bubble bot">
@@ -318,8 +321,8 @@
             </div>
         </div>
         <div class="ai-chat-input-bar">
-            <input type="text" id="chatInput" placeholder="Ask farming questions..." onkeypress="handleChatKeyPress(event)">
-            <button class="ai-chat-send-btn" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+            <input type="text" id="chatInput" placeholder="Ask farming questions..." aria-label="Ask farming questions..." onkeypress="handleChatKeyPress(event)">
+            <button type="button" class="ai-chat-send-btn" onclick="sendMessage()" aria-label="Send Message"><i class="fa-solid fa-paper-plane"></i></button>
         </div>
     </div>
 
@@ -343,7 +346,7 @@
         }
 
         .location-btn {
-            background: linear-gradient(135deg, #4CAF50, #45a049);
+            background: linear-gradient(135deg, #1B7A1B, #14532D);
             color: white;
             border: none;
             padding: 1rem 2rem;
@@ -361,7 +364,7 @@
 
         .or-divider {
             margin: 1.5rem 0;
-            color: #999;
+            color: #475569;
             font-weight: 500;
         }
 
@@ -381,7 +384,7 @@
         }
 
         .search-btn {
-            background: #4CAF50;
+            background: #1B7A1B;
             color: white;
             border: none;
             padding: 0.8rem 1.5rem;
@@ -445,7 +448,7 @@
         }
 
         .store-count {
-            background: #4CAF50;
+            background: #1B7A1B;
             color: white;
             padding: 0.5rem 1rem;
             border-radius: 20px;
@@ -496,7 +499,7 @@
         }
 
         .store-type {
-            color: #666;
+            color: #475569;
             font-size: 0.9rem;
             margin: 0.3rem 0;
         }
@@ -524,7 +527,7 @@
         }
 
         .call-btn {
-            background: #4CAF50;
+            background: #1B7A1B;
             color: white;
         }
 
@@ -577,7 +580,7 @@
         }
 
         .rating-text {
-            color: #666;
+            color: #475569;
             font-size: 0.85rem;
         }
 
@@ -585,7 +588,7 @@
             grid-column: 1 / -1;
             text-align: center;
             padding: 3rem;
-            color: #999;
+            color: #475569;
             font-size: 1.1rem;
         }
 
@@ -647,6 +650,11 @@
         }
     </style>
 
+    <script src="../assets/js/config.js"></script>
+    <script src="../assets/js/services/authService.js"></script>
+        <script src="../assets/js/i18n/translations.bundle.js"></script>
+    <script src="../assets/js/i18n/i18n.js"></script>
+    <script src="../assets/js/i18n/back-button.js"></script>
     <script src="../assets/js/script.js"></script>
     <script>
         let userLocation = null;

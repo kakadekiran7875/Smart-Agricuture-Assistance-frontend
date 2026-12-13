@@ -3,13 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{var _l=localStorage.getItem('preferredLanguage');if(!['en','mr','hi'].includes(_l)){_l='en';localStorage.setItem('preferredLanguage','en');}document.documentElement.lang=_l;}catch(e){}</script>
     <title>Test Crop Recommendation</title>
+    <link rel="icon" type="image/png" href="../assets/images/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css">
     <style>
         .test-container {
             max-width: 800px;
-            margin: 50px auto;
-            padding: 30px;
+            margin: 24px auto;
+            width: calc(100% - 2rem);
+            box-sizing: border-box;
+            padding: 24px;
             background: white;
             border-radius: 15px;
             box-shadow: 0 5px 20px rgba(0,0,0,0.1);
@@ -41,7 +46,7 @@
         }
         
         .test-btn {
-            background: #4CAF50;
+            background: #1B7A1B;
             color: white;
             border: none;
             padding: 15px 30px;
@@ -93,7 +98,7 @@
         .back-link {
             display: inline-block;
             margin-bottom: 20px;
-            color: #4CAF50;
+            color: #1B7A1B;
             text-decoration: none;
             font-weight: bold;
         }
@@ -153,6 +158,10 @@ console.log(data.recommendedCrop); // "Rice" or "Wheat" or "Maize"
             </ul>
         </div>
     </div>
+    <script src="../assets/js/config.js"></script>
+        <script src="../assets/js/i18n/translations.bundle.js"></script>
+    <script src="../assets/js/i18n/i18n.js"></script>
+    <script src="../assets/js/i18n/back-button.js"></script>
     <script src="../assets/js/script.js"></script>
     <script>
         async function testCropRecommendation() {
@@ -235,8 +244,5 @@ console.log(data.recommendedCrop); // "Rice" or "Wheat" or "Maize"
             console.log('Click "Test API Call" button to test connection');
         });
     </script>
-    
-    <!-- Load config before other scripts -->
-    <script src="../assets/js/config.js"></script>
 </body>
 </html>

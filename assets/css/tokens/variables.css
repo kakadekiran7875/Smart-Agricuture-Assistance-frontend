@@ -5,21 +5,21 @@
 
 :root {
   /* Brand Palette */
-  --primary: #228B22;          /* Forest Green */
+  --primary: #1B7A1B;          /* Accessible Forest Green (WCAG AA >= 5.3:1) */
   --primary-dark: #14532D;     /* Deep Leaf Green */
-  --primary-light: #4CAF50;    /* Vibrant Sprout Green */
+  --primary-light: #2E9B33;    /* Vibrant Sprout Green */
   --accent-light: #EAF7EC;     /* Mint Background */
 
   /* Neutral Surface Palette */
   --bg-main: #F8FAF8;          /* Natural Agriculture Canvas */
   --surface: #FFFFFF;          /* Pure Card White */
   --border: #E5E7EB;           /* Clean Divider */
-  --border-focus: #228B22;
+  --border-focus: #1B7A1B;
 
   /* Typography Colors */
   --text-primary: #1F2937;     /* High contrast body */
-  --text-secondary: #64748B;   /* Slate subtitle */
-  --text-muted: #94A3B8;       /* Caption */
+  --text-secondary: #475569;   /* Accessible slate subtitle */
+  --text-muted: #5B6778;       /* Accessible caption (WCAG AA on white) */
 
   /* State Feedback Palette */
   --warning: #F59E0B;

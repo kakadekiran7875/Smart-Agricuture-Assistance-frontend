@@ -1,0 +1,17 @@
+{
+  "required": "This field is required.",
+  "invalidEmail": "Please enter a valid email address.",
+  "invalidMobile": "Please enter a valid 10-digit Indian mobile number.",
+  "passwordMismatch": "Passwords do not match.",
+  "invalidCredentials": "Incorrect mobile number/email or password.",
+  "networkError": "Network error. Please check your internet connection.",
+  "serverOffline": "Backend server is currently unreachable. Showing offline guidance.",
+  "imageRequired": "Please select or capture a plant leaf image first.",
+  "authServiceMissing": "Authentication service failed to load. Please refresh the page.",
+  "failedCropRec": "Failed to get crop recommendation. Please try again.",
+  "failedFertRec": "Failed to get fertilizer recommendation. Please try again.",
+  "failedSoil": "Failed to analyze soil. Please try again.",
+  "failedPest": "Failed to detect pest. Please try again.",
+  "schemeLinkMissing": "Website link not available for this scheme.",
+  "unknownError": "Something went wrong. Please try again."
+}

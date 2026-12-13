@@ -4,10 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{var _l=localStorage.getItem('preferredLanguage');if(!['en','mr','hi'].includes(_l)){_l='en';localStorage.setItem('preferredLanguage','en');}document.documentElement.lang=_l;}catch(e){}</script>
     <title>Smart Agriculture Assistant | स्मार्ट कृषी सहाय्यक - AI Farming Platform</title>
     <meta name="description"
         content="Empowering Indian farmers with intelligent crop recommendations, plant disease detection, live weather updates and agricultural market insights in Marathi, Hindi & English.">
     <link rel="icon" type="image/png" href="assets/images/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- External Fonts & Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -17,6 +19,7 @@
 </head>
 
 <body>
+    <a href="#home" class="skip-link">Skip to main content</a>
 
     <!-- --------------------------------------------------------------------------
          PROFESSIONAL STICKY HEADER
@@ -24,7 +27,7 @@
     <header class="site-header" id="siteHeader">
         <div class="container header-container">
             <!-- Left Section: Brand Logo & Professional Typography -->
-            <a href="index.html" class="header-brand" aria-label="Smart Agriculture Assistant" title="Smart Agriculture Assistant - स्मार्ट कृषी सहाय्यक">
+            <a href="index.html" class="header-brand" title="Smart Agriculture Assistant - स्मार्ट कृषी सहाय्यक">
                 <img src="assets/images/logo.png" alt="Smart Agriculture Assistant Logo" class="brand-logo-img">
                 <div class="brand-text-wrap">
                     <span class="brand-title" id="appTitle">Smart Agriculture Assistant</span>
@@ -130,9 +133,6 @@
                         </button>
                         <button class="lang-option-btn" onclick="changeLanguage('hi')" role="menuitem">
                             <span>हिन्दी</span>
-                        </button>
-                        <button class="lang-option-btn" onclick="changeLanguage('kn')" role="menuitem">
-                            <span>ಕನ್ನಡ</span>
                         </button>
                     </div>
                 </div>
@@ -306,8 +306,8 @@
         <div class="container about-grid">
             <div class="about-visual-col">
                 <div class="about-image-card">
-                    <img src="https://images.unsplash.com/photo-1592982537447-7440770cbfc9?w=800&auto=format&fit=crop"
-                        alt="Healthy wheat and modern agricultural field" loading="lazy">
+                    <img src="assets/images/farmer_hero_realistic.jpg"
+                        alt="Healthy wheat and modern agricultural field">
                 </div>
                 <div class="about-highlight-box">
                     <i class="fa-solid fa-seedling" style="font-size: 1.4rem; color: var(--primary); margin-bottom: 0.35rem; display: block;"></i>
@@ -1004,22 +1004,29 @@
                 </div>
 
                 <!-- Login Form -->
-                <form id="loginForm" onsubmit="window.handleAuthSubmit(event, 'login'); return false;">
+                <form id="loginForm" novalidate>
+                    <div id="loginModalAlert" style="display: none; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.86rem; font-weight: 500; align-items: flex-start; gap: 0.5rem;" role="alert"></div>
                     <div class="form-group">
                         <label class="form-label" for="loginPhone">Mobile Number or Email</label>
-                        <input type="text" id="loginPhone" class="form-control" placeholder="e.g. 9876543210 or farmer@gmail.com" required>
+                        <input type="text" id="loginPhone" class="form-control" placeholder="e.g. 9876543210 or farmer@gmail.com" required autocomplete="username">
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="loginPass">Password</label>
-                        <input type="password" id="loginPass" class="form-control" placeholder="••••••••" required>
+                        <div style="position: relative; display: flex; align-items: center;">
+                            <input type="password" id="loginPass" class="form-control" placeholder="••••••••" required autocomplete="current-password" style="padding-right: 2.5rem;">
+                            <button type="button" id="toggleModalPassBtn" aria-label="Toggle password visibility" style="position: absolute; right: 0.75rem; background: none; border: none; color: #64748B; cursor: pointer; padding: 0.25rem;">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
                     </div>
                     <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1rem;">
                         <i class="fa-solid fa-arrow-right-to-bracket"></i> Login to Farm Dashboard
                     </button>
                     <div style="text-align:center; margin-top:1rem; font-size:0.85rem; color:#64748B;">
                         New farmer? <a href="pages/register.html" style="color:#228B22; font-weight:700;">Create Free Account</a>
+                        <span style="margin: 0 0.4rem;">·</span>
+                        <a href="pages/login.html" style="color:#228B22; font-weight:600;">Full Login Page</a>
                     </div>
-                </form>
                 </form>
 
                 <!-- Full Registration Redirect Prompt -->
@@ -1043,11 +1050,11 @@
     <!-- --------------------------------------------------------------------------
          FLOATING AI ASSISTANT TRIGGER & CHATBOX DRAWER
     --------------------------------------------------------------------------- -->
-    <div class="ai-floating-trigger" id="aiChatBtn" onclick="toggleAIChat()" title="Open AI Farming Assistant"
+    <button type="button" class="ai-floating-trigger" id="aiChatBtn" onclick="toggleAIChat()" title="Open AI Farming Assistant"
         aria-label="Open AI Farming Assistant">
-        <i class="fa-solid fa-robot"></i>
-        <div class="ai-floating-pulse"></div>
-    </div>
+        <i class="fa-solid fa-robot" aria-hidden="true"></i>
+        <div class="ai-floating-pulse" aria-hidden="true"></div>
+    </button>
 
     <div class="ai-drawer-chatbox" id="aiChatbox" role="dialog" aria-label="AI Farm Assistant Chat">
         <div class="ai-chat-head">
@@ -1086,6 +1093,7 @@
                 <i class="fa-solid fa-microphone"></i>
             </button>
             <input type="text" id="chatInput" placeholder="Type farming question..."
+                aria-label="Type your farming question"
                 onkeypress="handleChatKeyPress(event)">
             <button class="ai-chat-send-btn" onclick="sendMessage()" id="sendBtn" title="Send"
                 aria-label="Send Message">
@@ -1100,6 +1108,9 @@
     <!-- Scripts -->
     <script src="assets/js/config.js"></script>
     <script src="assets/js/services/authService.js"></script>
+        <script src="assets/js/i18n/translations.bundle.js"></script>
+    <script src="assets/js/i18n/i18n.js"></script>
+    <script src="assets/js/i18n/back-button.js"></script>
     <script src="assets/js/script.js"></script>
     <script>
         // Interactive UI helpers for Homepage
@@ -1136,42 +1147,7 @@
             }
         }
 
-        // Language Dropdown Toggle
-        const langSelectBtn = document.getElementById('langSelectBtn');
-        const langDropdownMenu = document.getElementById('langDropdownMenu');
-        if (langSelectBtn && langDropdownMenu) {
-            langSelectBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                langDropdownMenu.classList.toggle('show');
-            });
-            document.addEventListener('click', () => {
-                langDropdownMenu.classList.remove('show');
-            });
-        }
-
-        // Mobile Drawer Toggle
-        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-        const drawerCloseBtn = document.getElementById('drawerCloseBtn');
-        const mobileDrawer = document.getElementById('mobileDrawer');
-        const mobileDrawerOverlay = document.getElementById('mobileDrawerOverlay');
-
-        function openMobileDrawer() {
-            mobileDrawer.classList.add('active');
-            mobileDrawerOverlay.classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeMobileDrawer() {
-            mobileDrawer.classList.remove('active');
-            mobileDrawerOverlay.classList.remove('active');
-            document.body.style.overflow = '';
-        }
-
-        if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', openMobileDrawer);
-        if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', closeMobileDrawer);
-        if (mobileDrawerOverlay) mobileDrawerOverlay.addEventListener('click', closeMobileDrawer);
-
-        // Sticky Header scroll styling
+        // Sticky Header scroll styling (langSelectBtn & mobileDrawer handled by script.js)
         window.addEventListener('scroll', () => {
             const header = document.getElementById('siteHeader');
             if (header) {
@@ -1184,12 +1160,43 @@
         });
 
         // Authentication Modal Logic
+        let isAuthSubmitting = false;
+
+        function setModalAlert(message, type) {
+            const alertEl = document.getElementById('loginModalAlert');
+            if (!alertEl) return;
+            if (!message) {
+                alertEl.style.display = 'none';
+                alertEl.textContent = '';
+                return;
+            }
+            alertEl.style.display = 'flex';
+            if (type === 'success') {
+                alertEl.style.background = '#DCFCE7';
+                alertEl.style.color = '#166534';
+                alertEl.style.border = '1px solid #86EFAC';
+                alertEl.innerHTML = `<i class="fa-solid fa-circle-check" style="margin-top: 2px;"></i><span>${message}</span>`;
+            } else {
+                alertEl.style.background = '#FEE2E2';
+                alertEl.style.color = '#991B1B';
+                alertEl.style.border = '1px solid #FCA5A5';
+                alertEl.innerHTML = `<i class="fa-solid fa-circle-exclamation" style="margin-top: 2px;"></i><span>${message}</span>`;
+            }
+        }
+
         function openAuthModal(tab = 'login') {
             const backdrop = document.getElementById('authModalBackdrop');
             if (backdrop) {
                 backdrop.classList.add('active');
                 document.body.style.overflow = 'hidden';
+                setModalAlert('');
                 switchAuthTab(tab);
+                if (tab === 'login') {
+                    setTimeout(() => {
+                        const phoneEl = document.getElementById('loginPhone');
+                        if (phoneEl) phoneEl.focus();
+                    }, 100);
+                }
             }
         }
 
@@ -1198,6 +1205,7 @@
             if (backdrop) {
                 backdrop.classList.remove('active');
                 document.body.style.overflow = '';
+                setModalAlert('');
             }
         }
 
@@ -1227,19 +1235,26 @@
             e.preventDefault();
 
             if (type === 'login') {
+                if (isAuthSubmitting) return;
+
                 const identifier = document.getElementById('loginPhone').value.trim();
-                const password   = document.getElementById('loginPass').value.trim();
+                const password   = document.getElementById('loginPass').value;
                 const submitBtn  = document.querySelector('#loginForm button[type="submit"]');
                 const origHtml   = submitBtn ? submitBtn.innerHTML : '';
 
-                if (!identifier || !password) {
-                    if (typeof showToast === 'function') showToast('⚠️ Please enter phone number/email and password');
+                if (!identifier || !password.trim()) {
+                    const msg = window.AgriI18n ? window.AgriI18n.t('validation.modalReqBoth') : 'Please enter your registered mobile number or email and password.';
+                    setModalAlert(msg, 'danger');
+                    if (typeof showToast === 'function') showToast('⚠️ ' + msg);
                     return;
                 }
 
+                isAuthSubmitting = true;
+                setModalAlert('');
                 if (submitBtn) {
                     submitBtn.disabled = true;
-                    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating...';
+                    const authTxt = window.AgriI18n ? window.AgriI18n.t('authentication.authenticating') : 'Authenticating...';
+                    submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${authTxt}`;
                 }
 
                 try {
@@ -1255,31 +1270,37 @@
                             body: JSON.stringify({ identifier, password })
                         });
                         const data = await res.json().catch(() => ({}));
-                        if (!res.ok || !data.success) {
+                        if (!res.ok || data.success === false) {
                             throw new Error(data.message || 'Invalid credentials');
                         }
-                        if (data.token && data.user) {
-                            localStorage.setItem('smartAgriToken', data.token);
+                        const token = data.token || data.accessToken;
+                        if (token && data.user) {
+                            localStorage.setItem('smartAgriToken', token);
+                            localStorage.setItem('AGRI_AUTH_TOKEN', token);
                             localStorage.setItem('smartAgriUser', JSON.stringify(data.user));
+                            localStorage.setItem('AGRI_AUTH_USER', JSON.stringify(data.user));
                         }
                     }
 
+                    const redirectMsg = window.AgriI18n ? window.AgriI18n.t('authentication.loginSuccessRedirect') : 'Login successful! Redirecting to dashboard...';
+                    setModalAlert(redirectMsg, 'success');
                     if (typeof showToast === 'function') {
-                        showToast('✅ Login successful! Redirecting to Dashboard...');
+                        showToast('✅ ' + redirectMsg);
                     }
-                    closeAuthModal();
                     setTimeout(() => {
+                        closeAuthModal();
                         window.location.href = 'pages/dashboard.html';
                     }, 600);
 
                 } catch (err) {
                     console.error('Login error:', err);
+                    const errMsg = window.AgriI18n ? window.AgriI18n.localizeError(err) : (err.message || 'Login failed. Please check your credentials.');
+                    setModalAlert(errMsg, 'danger');
                     if (typeof showToast === 'function') {
-                        showToast('❌ ' + (err.message || 'Login failed. Please check your credentials.'));
-                    } else {
-                        alert(err.message || 'Login failed');
+                        showToast('❌ ' + errMsg);
                     }
                 } finally {
+                    isAuthSubmitting = false;
                     if (submitBtn) {
                         submitBtn.disabled = false;
                         submitBtn.innerHTML = origHtml;
@@ -1298,7 +1319,7 @@
         window.switchAuthTab   = switchAuthTab;
         window.handleAuthSubmit = handleAuthSubmit;
 
-        // Attach Login submit and check URL queries
+        // Attach Login submit, password toggle, backdrop/Escape close, and check URL queries
         document.addEventListener('DOMContentLoaded', function() {
             var loginForm = document.getElementById('loginForm');
             if (loginForm) {
@@ -1307,6 +1328,37 @@
                     window.handleAuthSubmit(e, 'login');
                 });
             }
+
+            var togglePassBtn = document.getElementById('toggleModalPassBtn');
+            if (togglePassBtn) {
+                togglePassBtn.addEventListener('click', function() {
+                    var passInput = document.getElementById('loginPass');
+                    var icon = togglePassBtn.querySelector('i');
+                    if (!passInput) return;
+                    if (passInput.type === 'password') {
+                        passInput.type = 'text';
+                        if (icon) icon.className = 'fa-solid fa-eye-slash';
+                    } else {
+                        passInput.type = 'password';
+                        if (icon) icon.className = 'fa-solid fa-eye';
+                    }
+                });
+            }
+
+            var modalBackdrop = document.getElementById('authModalBackdrop');
+            if (modalBackdrop) {
+                modalBackdrop.addEventListener('click', function(e) {
+                    if (e.target === modalBackdrop) {
+                        closeAuthModal();
+                    }
+                });
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modalBackdrop && modalBackdrop.classList.contains('active')) {
+                    closeAuthModal();
+                }
+            });
 
             // Check if page opened with login/register query intent
             try {

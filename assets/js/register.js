@@ -7,6 +7,20 @@
 (function (window, document) {
     'use strict';
 
+    // Active UI language helper inside multi-step registration
+    function getUiLang() {
+        return (window.AgriI18n && typeof window.AgriI18n.getLang === 'function')
+            ? window.AgriI18n.getLang()
+            : (window.currentLang || 'en');
+    }
+
+    function tr(en, mr, hi) {
+        const l = getUiLang();
+        if (l === 'mr') return mr;
+        if (l === 'hi') return hi;
+        return en;
+    }
+
     // State Store
     const state = {
         currentStep: 1,
@@ -23,7 +37,7 @@
             email: '',
             password: '',
             confirmPassword: '',
-            preferredLanguage: 'mr',
+            preferredLanguage: getUiLang(),
             userType: 'Farmer',
             state: 'Maharashtra',
             district: '',
@@ -356,13 +370,13 @@
             case 'fullName':
                 if (!val) {
                     isValid = false;
-                    errorMessage = 'Full name is required / पूर्ण नाव आवश्यक आहे';
+                    errorMessage = tr('Full name is required', 'पूर्ण नाव आवश्यक आहे', 'पूरा नाम आवश्यक है');
                 } else if (val.length < 2) {
                     isValid = false;
-                    errorMessage = 'Full name must be at least 2 characters';
+                    errorMessage = tr('Full name must be at least 2 characters', 'पूर्ण नाव किमान २ अक्षरांचे असावे', 'पूरा नाम कम से कम २ अक्षरों का होना चाहिए');
                 } else if (!/^[a-zA-Z\s\u0900-\u097F.]+$/.test(val)) {
                     isValid = false;
-                    errorMessage = 'Please enter a valid name using letters only';
+                    errorMessage = tr('Please enter a valid name using letters only', 'कृपया केवळ अक्षरे वापरून वैध नाव प्रविष्ट करा', 'कृपया केवल अक्षरों का उपयोग करके मान्य नाम दर्ज करें');
                 }
                 break;
 
@@ -370,27 +384,27 @@
                 const cleanPhone = val.replace(/[\s\-()]/g, '');
                 if (!cleanPhone) {
                     isValid = false;
-                    errorMessage = '10-digit mobile number is required / मोबाईल नंबर आवश्यक आहे';
+                    errorMessage = tr('10-digit mobile number is required', '१० अंकी मोबाईल नंबर आवश्यक आहे', '१० अंकों का मोबाइल नंबर आवश्यक है');
                 } else if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
                     isValid = false;
-                    errorMessage = 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9';
+                    errorMessage = tr('Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9', '६, ७, ८ किंवा ९ ने सुरू होणारा वैध १० अंकी मोबाईल नंबर प्रविष्ट करा', '६, ७, ८ या ९ से शुरू होने वाला मान्य १० अंकों का मोबाइल नंबर दर्ज करें');
                 }
                 break;
 
             case 'email':
                 if (val && !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(val)) {
                     isValid = false;
-                    errorMessage = 'Please enter a valid email address (e.g. farmer@gmail.com)';
+                    errorMessage = tr('Please enter a valid email address (e.g. farmer@gmail.com)', 'कृपया वैध ईमेल पत्ता प्रविष्ट करा (उदा. farmer@gmail.com)', 'कृपया एक मान्य ईमेल पता दर्ज करें (उदा. farmer@gmail.com)');
                 }
                 break;
 
             case 'password':
                 if (!val) {
                     isValid = false;
-                    errorMessage = 'Password is required / पासवर्ड आवश्यक आहे';
+                    errorMessage = tr('Password is required', 'पासवर्ड आवश्यक आहे', 'पासवर्ड आवश्यक है');
                 } else if (!evaluatePasswordStrength(val)) {
                     isValid = false;
-                    errorMessage = 'Password does not meet all security criteria';
+                    errorMessage = tr('Password does not meet all security criteria', 'पासवर्ड सर्व सुरक्षा अटी पूर्ण करत नाही', 'पासवर्ड सभी सुरक्षा मानदंडों को पूरा नहीं करता है');
                 }
                 break;
 
@@ -398,69 +412,69 @@
                 const origPass = document.getElementById('password')?.value || '';
                 if (!val) {
                     isValid = false;
-                    errorMessage = 'Please confirm your password / पासवर्ड खात्री करा';
+                    errorMessage = tr('Please confirm your password', 'कृपया पासवर्डची पुष्टी करा', 'कृपया पासवर्ड की पुष्टि करें');
                 } else if (val !== origPass) {
                     isValid = false;
-                    errorMessage = 'Passwords do not match / पासवर्ड जुळत नाही';
+                    errorMessage = tr('Passwords do not match', 'पासवर्ड जुळत नाहीत', 'दोनों पासवर्ड मेल नहीं खाते');
                 }
                 break;
 
             case 'preferredLanguage':
                 if (!val) {
                     isValid = false;
-                    errorMessage = 'Please select your preferred language';
+                    errorMessage = tr('Please select your preferred language', 'कृपया तुमची प्राधान्य भाषा निवडा', 'कृपया अपनी पसंदीदा भाषा चुनें');
                 }
                 break;
 
             case 'userType':
                 if (!val) {
                     isValid = false;
-                    errorMessage = 'Please select your user type';
+                    errorMessage = tr('Please select your user type', 'कृपया वापरकर्ता प्रकार निवडा', 'कृपया उपयोगकर्ता प्रकार चुनें');
                 }
                 break;
 
             case 'state':
                 if (!val) {
                     isValid = false;
-                    errorMessage = 'State is required / राज्य निवडा';
+                    errorMessage = tr('State is required', 'राज्य निवडणे आवश्यक आहे', 'राज्य चुनना आवश्यक है');
                 }
                 break;
 
             case 'district':
                 if (!val) {
                     isValid = false;
-                    errorMessage = 'District is required / जिल्हा आवश्यक आहे';
+                    errorMessage = tr('District is required', 'जिल्हा आवश्यक आहे', 'जिला आवश्यक है');
                 }
                 break;
 
             case 'taluka':
                 if (!val) {
                     isValid = false;
-                    errorMessage = 'Taluka / Tehsil is required / तालुका आवश्यक आहे';
+                    errorMessage = tr('Taluka / Tehsil is required', 'तालुका आवश्यक आहे', 'तहसील / तालुका आवश्यक है');
                 }
                 break;
 
             case 'village':
                 if (!val) {
                     isValid = false;
-                    errorMessage = 'Village / City is required / गाव किंवा शहर आवश्यक आहे';
+                    errorMessage = tr('Village / City is required', 'गाव किंवा शहर आवश्यक आहे', 'गाँव या शहर आवश्यक है');
                 }
                 break;
 
             case 'address':
                 if (!val) {
                     isValid = false;
-                    errorMessage = 'Full address is required / संपूर्ण पत्ता आवश्यक आहे';
+                    errorMessage = tr('Full address is required', 'संपूर्ण पत्ता आवश्यक आहे', 'पूरा पता आवश्यक है');
                 }
                 break;
 
             case 'pincode':
                 if (!val) {
                     isValid = false;
-                    errorMessage = '6-digit PIN Code is required / पिन कोड आवश्यक आहे';
+                    errorMessage = tr('6-digit PIN Code is required', '६ अंकी पिन कोड आवश्यक आहे', '६ अंकों का पिन कोड आवश्यक है');
                 } else if (!/^[1-9][0-9]{5}$/.test(val)) {
                     isValid = false;
-                    errorMessage = 'Please enter a valid 6-digit Indian PIN code';
+                    errorMessage = tr('Please enter a valid 6-digit Indian PIN code', 'कृपया वैध ६ अंकी भारतीय पिन कोड प्रविष्ट करा', 'कृपया एक मान्य ६ अंकों का भारतीय पिन कोड दर्ज करें');
                 }
                 break;
         }
@@ -514,7 +528,7 @@
         } else if (stepNumber === 4) {
             const termsCheck = document.getElementById('acceptTermsCheckbox');
             if (!termsCheck || !termsCheck.checked) {
-                showAlert('You must agree to the Terms & Conditions and Privacy Policy to create your account.', 'warning');
+                showAlert(tr('You must agree to the Terms & Conditions and Privacy Policy to create your account.', 'खाते तयार करण्यासाठी अटी व शर्ती आणि गोपनीयता धोरण मान्य करणे आवश्यक आहे.', 'खाता बनाने के लिए नियम व शर्तें और गोपनीयता नीति स्वीकार करना आवश्यक है।'), 'warning');
                 isValid = false;
                 if (!firstInvalid) firstInvalid = termsCheck;
             }
@@ -1140,9 +1154,8 @@
 
     function getLanguageLabel(code) {
         switch (code) {
-            case 'mr': return 'मराठी (Marathi)';
-            case 'hi': return 'हिन्दी (Hindi)';
-            case 'kn': return 'ಕನ್ನಡ (Kannada)';
+            case 'mr': return 'मराठी';
+            case 'hi': return 'हिन्दी';
             default: return 'English';
         }
     }

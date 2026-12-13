@@ -7,34 +7,39 @@
     <meta name="description" content="Your personal smart farm dashboard — weather, crop health, soil status, AI assistant and all farming tools in one place.">
     <link rel="icon" type="image/png" href="../assets/images/logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>try{var _l=localStorage.getItem('preferredLanguage');if(!['en','mr','hi'].includes(_l)){_l='en';localStorage.setItem('preferredLanguage','en');}document.documentElement.lang=_l;}catch(e){}</script>
     <script src="../assets/js/config.js"></script>
+    <script src="../assets/js/services/authService.js"></script>
+    <script src="../assets/js/i18n/translations.bundle.js"></script>
+    <script src="../assets/js/i18n/i18n.js"></script>
+    <script src="../assets/js/i18n/back-button.js"></script>
 
     <style>
         /* ===================== CSS RESET & BASE ===================== */
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         :root {
-            --primary:       #16A34A;
+            --primary:       #15803D;
             --primary-light: #22C55E;
             --primary-dark:  #15803D;
             --primary-bg:    #F0FDF4;
-            --accent:        #0EA5E9;
+            --accent:        #0369A1;
             --accent-bg:     #E0F2FE;
-            --warning:       #F59E0B;
+            --warning:       #B45309;
             --warning-bg:    #FEF3C7;
-            --danger:        #EF4444;
+            --danger:        #B91C1C;
             --danger-bg:     #FEE2E2;
-            --purple:        #8B5CF6;
+            --purple:        #6D28D9;
             --purple-bg:     #EDE9FE;
 
             --bg-main:       #F4F6F5;
             --bg-card:       #FFFFFF;
             --bg-sidebar:    #FFFFFF;
             --text-main:     #1A1F16;
-            --text-muted:    #6B7280;
-            --text-light:    #9CA3AF;
+            --text-muted:    #4B5563;
+            --text-light:    #5B6778;
             --border:        #E5E7EB;
             --border-light:  #F3F4F6;
             --shadow-sm:     0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
@@ -563,8 +568,9 @@
             display: flex;
             gap: 3px;
             align-items: flex-end;
-            height: 48px;
+            height: 92px;
             margin-top: 10px;
+            overflow: hidden;
         }
         .fert-bar {
             flex: 1;
@@ -992,6 +998,52 @@
             }
             .col-left, .col-center { grid-column: 1; grid-row: auto; }
         }
+
+        /* Language Dropdown & Smart Back Button on Dashboard */
+        .lang-dropdown-wrapper { position: relative; }
+        .lang-dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 6px);
+            min-width: 145px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            padding: 6px;
+            z-index: 999;
+        }
+        .lang-dropdown-menu.show { display: flex; flex-direction: column; gap: 2px; }
+        .lang-option-btn {
+            display: flex; align-items: center; justify-content: space-between;
+            width: 100%; padding: 8px 10px; border-radius: 8px; border: none; background: transparent;
+            font-size: 0.85rem; font-weight: 500; color: var(--text-main); cursor: pointer;
+        }
+        .lang-option-btn:hover, .lang-option-btn:focus-visible { background: var(--primary-bg); color: var(--primary); outline: none; }
+        .lang-option-btn.active { background: var(--primary-bg); color: var(--primary); font-weight: 700; }
+
+        .smart-back-bar--dash { margin-bottom: 10px; }
+        .smart-back-btn {
+            display: inline-flex; align-items: center; gap: 7px;
+            min-height: 38px; padding: 6px 14px; border-radius: 999px;
+            background: var(--bg-card); color: var(--primary); border: 1.5px solid #BBF7D0;
+            font-size: 0.84rem; font-weight: 600; cursor: pointer;
+            box-shadow: var(--shadow-sm); transition: all 0.2s;
+        }
+        .smart-back-btn:hover { background: var(--primary-bg); border-color: var(--primary); transform: translateX(-2px); }
+        .smart-back-btn:focus-visible { outline: 3px solid #22C55E; outline-offset: 2px; }
+
+        [lang="mr"] body, [lang="hi"] body,
+        [lang="mr"] button, [lang="hi"] button,
+        [lang="mr"] input, [lang="hi"] input,
+        [lang="mr"] select, [lang="hi"] select {
+            font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+            letter-spacing: 0;
+        }
+        [lang="mr"] h1, [lang="hi"] h1, [lang="mr"] h2, [lang="hi"] h2 {
+            line-height: 1.38; letter-spacing: 0;
+        }
     </style>
 </head>
 <body>
@@ -1202,7 +1254,7 @@
                     <div class="toggle-card-sub">Every 3 hours</div>
                     <div class="toggle-row">
                         <label class="toggle-switch">
-                            <input type="checkbox" checked id="wateringToggle">
+                            <input type="checkbox" checked id="wateringToggle" aria-label="Toggle Auto Watering">
                             <span class="toggle-slider"></span>
                         </label>
                         <span class="toggle-label" id="wateringLabel">On</span>
@@ -1239,7 +1291,7 @@
             <div class="farm-map-card">
                 <img class="farm-map-img"
                      src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&auto=format&fit=crop"
-                     alt="Aerial farm view">
+                     alt="Aerial farm view" onerror="this.onerror=null;this.src='../assets/images/farmer_hero_realistic.jpg';">
                 <div class="farm-map-controls">
                     <button class="map-ctrl-btn" title="Zoom in"><i class="fa-solid fa-plus"></i></button>
                     <button class="map-ctrl-btn" title="Zoom out"><i class="fa-solid fa-minus"></i></button>
@@ -1280,7 +1332,7 @@
                         <div class="card-title" style="font-size:0.95rem;">Growth Analytics</div>
                         <div class="growth-sub">Strong nutrient balance ↗</div>
                     </div>
-                    <select style="font-size:0.75rem;border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text-muted);background:var(--bg-main);font-family:inherit;">
+                    <select aria-label="Growth Analytics Period" style="font-size:0.75rem;border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text-muted);background:var(--bg-main);font-family:inherit;">
                         <option>This Week</option>
                         <option>This Month</option>
                         <option>This Season</option>
@@ -1324,51 +1376,51 @@
                 <div class="feat-grid">
                     <a href="crop-recommendation.html" class="feat-link">
                         <i class="fa-solid fa-wheat-awn" style="background:var(--primary-bg);color:var(--primary);"></i>
-                        Crop<br>Recommend
+                        <span data-i18n="navigation.cropGuide">Crop Guide</span>
                     </a>
                     <a href="diagnosis.html" class="feat-link">
                         <i class="fa-solid fa-microscope" style="background:#FEE2E2;color:#DC2626;"></i>
-                        Disease<br>Detection
+                        <span data-i18n="navigation.diseaseDetection">Disease Detection</span>
                     </a>
                     <a href="weather.html" class="feat-link">
                         <i class="fa-solid fa-cloud-sun-rain" style="background:var(--warning-bg);color:var(--warning);"></i>
-                        Weather<br>Forecast
+                        <span data-i18n="navigation.weatherForecast">Weather Forecast</span>
                     </a>
                     <a href="market.html" class="feat-link">
                         <i class="fa-solid fa-chart-line" style="background:var(--accent-bg);color:var(--accent);"></i>
-                        Market<br>Prices
+                        <span data-i18n="navigation.marketPrices">Market Prices</span>
                     </a>
                     <a href="soil-analysis.html" class="feat-link">
                         <i class="fa-solid fa-flask" style="background:var(--accent-bg);color:#0369A1;"></i>
-                        Soil<br>Analysis
+                        <span data-i18n="navigation.soilAnalysis">Soil Analysis</span>
                     </a>
                     <a href="fertilizer-recommendation.html" class="feat-link">
                         <i class="fa-solid fa-spray-can" style="background:var(--primary-bg);color:#15803D;"></i>
-                        Fertilizer<br>Guide
+                        <span data-i18n="navigation.fertilizerGuide">Fertilizer Guide</span>
                     </a>
                     <a href="pest-detection.html" class="feat-link">
                         <i class="fa-solid fa-bug" style="background:#FEE2E2;color:#B91C1C;"></i>
-                        Pest<br>Detection
+                        <span data-i18n="navigation.pestDetection">Pest Detection</span>
                     </a>
                     <a href="subsidies.html" class="feat-link">
                         <i class="fa-solid fa-building-columns" style="background:var(--warning-bg);color:#B45309;"></i>
-                        Gov<br>Schemes
+                        <span data-i18n="navigation.govSchemesShort">Gov. Schemes</span>
                     </a>
                     <a href="loan-calculator.html" class="feat-link">
                         <i class="fa-solid fa-calculator" style="background:var(--purple-bg);color:var(--purple);"></i>
-                        Loan<br>Calculator
+                        <span data-i18n="navigation.loanCalculator">Loan Calculator</span>
                     </a>
                     <a href="yield-prediction.html" class="feat-link">
                         <i class="fa-solid fa-chart-area" style="background:var(--primary-bg);color:var(--primary);"></i>
-                        Yield<br>Prediction
+                        <span data-i18n="navigation.yieldPrediction">Yield Prediction</span>
                     </a>
                     <a href="training-videos.html" class="feat-link">
                         <i class="fa-solid fa-video" style="background:#FEE2E2;color:#DC2626;"></i>
-                        Training<br>Videos
+                        <span data-i18n="navigation.trainingVideos">Training Videos</span>
                     </a>
                     <a href="chat-expert.html" class="feat-link">
                         <i class="fa-solid fa-headset" style="background:var(--accent-bg);color:var(--accent);"></i>
-                        Expert<br>Chat
+                        <span data-i18n="navigation.expertChat">Expert Chat</span>
                     </a>
                 </div>
             </div>
@@ -1418,7 +1470,7 @@
                 </div>
                 <div class="ai-input-row">
                     <input class="ai-input" id="dashAiInput" placeholder="Ask anything..." onkeypress="dashAiKeyPress(event)">
-                    <button class="ai-send-btn" onclick="dashSendMessage()">
+                    <button type="button" class="ai-send-btn" onclick="dashSendMessage()" aria-label="Send Message">
                         <i class="fa-solid fa-paper-plane"></i>
                     </button>
                 </div>
@@ -1477,12 +1529,11 @@
 <script>
 // ===================== AUTH GUARD =====================
 (function() {
+    const token = window.AuthService ? window.AuthService.getToken() : (localStorage.getItem('smartAgriToken') || localStorage.getItem('AGRI_AUTH_TOKEN'));
     const user = JSON.parse(localStorage.getItem('smartAgriUser') || '{}');
-    if (!user || !user.name) {
-        // Not logged in — redirect to home
-        // window.location.href = '../index.html';
-        // For demo, create a mock user
-        const mockUser = { name: 'Ramesh Patil', phone: '9876543210', state: 'Maharashtra' };
+    if (!token || !user || (!user.name && !user.fullName)) {
+        // Demo preview fallback when visiting dashboard without signing in
+        const mockUser = { name: 'Ramesh Patil', phone: '9876543210', state: 'Maharashtra', isDemo: true };
         localStorage.setItem('smartAgriUser', JSON.stringify(mockUser));
     }
 })();
@@ -1490,9 +1541,10 @@
 // ===================== LOAD USER DATA =====================
 function loadUserData() {
     const user = JSON.parse(localStorage.getItem('smartAgriUser') || '{}');
-    const name  = user.name  || 'Farmer';
-    const phone = user.phone || 'Smart Agri User';
-    const state = user.state || 'Maharashtra';
+    const name  = user.fullName || user.name || 'Farmer';
+    const phone = user.mobileNumber || user.phone || 'Smart Agri User';
+    const stateRaw = user.state || 'Maharashtra';
+    const state = window.AgriI18n ? window.AgriI18n.localizeDomainTerm(stateRaw) : stateRaw;
     const firstName = name.split(' ')[0];
     const avatarLetter = user.avatar || firstName.charAt(0).toUpperCase();
 
@@ -1502,19 +1554,22 @@ function loadUserData() {
     document.getElementById('profileAvatarLetter').textContent = avatarLetter;
 
     const hour = new Date().getHours();
-    const greeting = hour < 12 ? 'Good Morning 🌅' : hour < 17 ? 'Good Afternoon ☀️' : 'Good Evening 🌙';
-    document.getElementById('greetSub').textContent =
-        `${greeting}, ${firstName}! Your farm performance is stable. Here's today's overview.`;
+    const todKey = hour < 12 ? 'dashboard.morning' : hour < 17 ? 'dashboard.afternoon' : 'dashboard.evening';
+    const timeOfDay = window.AgriI18n ? window.AgriI18n.t(todKey) : (hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening');
+    const subText = window.AgriI18n
+        ? window.AgriI18n.t('dashboard.greetingSubSignedIn', { timeOfDay, name: firstName })
+        : `Good ${timeOfDay}, ${firstName}! Your farm performance is stable. Here's today's overview.`;
+    document.getElementById('greetSub').textContent = subText;
 
-    // Show demo badge if demo account
-    if (user.isDemo) {
-        const header = document.querySelector('.dash-greeting');
-        if (header) {
-            const badge = document.createElement('span');
-            badge.textContent = '🧪 Demo Account';
-            badge.style.cssText = 'display:inline-block;background:#F0FDF4;color:#16A34A;border:1px solid #BBF7D0;border-radius:6px;padding:2px 10px;font-size:0.7rem;font-weight:700;margin-top:4px;';
-            header.appendChild(badge);
-        }
+    // Show demo badge if demo account (update cleanly on language change without duplicates)
+    const header = document.querySelector('.dash-greeting');
+    const existingBadge = document.getElementById('dashDemoBadge');
+    if (user.isDemo && header) {
+        const badge = existingBadge || document.createElement('span');
+        badge.id = 'dashDemoBadge';
+        badge.textContent = window.AgriI18n ? window.AgriI18n.t('dashboard.demoAccountBadge') : '🧪 Demo Account';
+        badge.style.cssText = 'display:inline-block;background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0;border-radius:6px;padding:2px 10px;font-size:0.7rem;font-weight:700;margin-top:4px;';
+        if (!existingBadge) header.appendChild(badge);
     }
 }
 
@@ -1522,27 +1577,31 @@ function loadUserData() {
 function setDate() {
     const now = new Date();
     const opts = { day: 'numeric', month: 'long', year: 'numeric' };
-    document.getElementById('weatherDate').textContent = now.toLocaleDateString('en-IN', opts);
+    document.getElementById('weatherDate').textContent = window.AgriI18n
+        ? window.AgriI18n.formatDate(now, opts)
+        : now.toLocaleDateString('en-IN', opts);
 }
 
 // ===================== WEATHER =====================
 async function loadWeather() {
     try {
         const BASE = (window.API_CONFIG && window.API_CONFIG.BASE_URL) || 'https://smart-agricuture-assistance-backend.onrender.com';
-        const res = await fetch(`${BASE}/api/weather?city=Pune`, { signal: AbortSignal.timeout(5000) });
+        const lang = (window.AgriI18n && window.AgriI18n.getLang()) || 'en';
+        const res = await fetch(`${BASE}/api/weather?city=Pune&lang=${lang}`, { signal: AbortSignal.timeout(5000) });
         if (!res.ok) throw new Error('API error');
         const data = await res.json();
         const w = data.current || data;
         document.getElementById('weatherTemp').textContent      = (w.temp || w.temperature || '29') + ' °C';
         document.getElementById('weatherWind').textContent      = (w.wind_speed || w.wind || '12') + ' km/h';
         document.getElementById('weatherHumidity').textContent  = (w.humidity || '80') + ' %';
-        document.getElementById('weatherCondition').textContent = w.description || w.condition || 'Partly Cloudy';
+        const condRaw = w.description || w.condition || 'Partly Cloudy';
+        document.getElementById('weatherCondition').textContent = window.AgriI18n ? window.AgriI18n.localizeDomainTerm(condRaw) : condRaw;
     } catch(e) {
-        // Use default mock data
+        // Use default mock data localized
         document.getElementById('weatherTemp').textContent     = '29 °C';
         document.getElementById('weatherWind').textContent     = '12 km/h';
         document.getElementById('weatherHumidity').textContent = '80 %';
-        document.getElementById('weatherCondition').textContent= 'Partly Cloudy';
+        document.getElementById('weatherCondition').textContent= window.AgriI18n ? window.AgriI18n.t('dashboard.partlyCloudy') : 'Partly Cloudy';
     }
 }
 
@@ -1606,13 +1665,17 @@ document.addEventListener('click', function() {
 });
 
 // ===================== LOGOUT =====================
-function doLogout() {
-    localStorage.removeItem('smartAgriUser');
-    localStorage.removeItem('smartAgriToken');
-    localStorage.removeItem('AGRI_AUTH_TOKEN');
-    localStorage.removeItem('AGRI_AUTH_USER');
+async function doLogout() {
+    if (window.AuthService && typeof window.AuthService.logout === 'function') {
+        await window.AuthService.logout();
+    } else {
+        localStorage.removeItem('smartAgriUser');
+        localStorage.removeItem('smartAgriToken');
+        localStorage.removeItem('AGRI_AUTH_TOKEN');
+        localStorage.removeItem('AGRI_AUTH_USER');
+    }
     showDashToast('Logged out successfully. Goodbye! 👋');
-    setTimeout(() => { window.location.href = '../index.html'; }, 1200);
+    setTimeout(() => { window.location.href = '../index.html'; }, 900);
 }
 document.getElementById('dropLogout').addEventListener('click', doLogout);
 document.getElementById('sideLogout').addEventListener('click', doLogout);
@@ -1627,20 +1690,39 @@ document.querySelectorAll('.sidebar-link').forEach(link => {
 
 // ===================== WATERING TOGGLE =====================
 document.getElementById('wateringToggle').addEventListener('change', function() {
-    document.getElementById('wateringLabel').textContent = this.checked ? 'On' : 'Off';
-    showDashToast(this.checked ? '💧 Auto Watering turned ON' : '💧 Auto Watering turned OFF');
+    const onText = window.AgriI18n ? window.AgriI18n.t('dashboard.on') : 'On';
+    const offText = window.AgriI18n ? window.AgriI18n.t('dashboard.off') : 'Off';
+    document.getElementById('wateringLabel').textContent = this.checked ? onText : offText;
+    const lang = (window.AgriI18n && window.AgriI18n.getLang()) || 'en';
+    const toastOn = lang === 'mr' ? '💧 स्वयंचलित सिंचन सुरू केले' : lang === 'hi' ? '💧 स्वचालित सिंचाई चालू की गई' : '💧 Auto Watering turned ON';
+    const toastOff = lang === 'mr' ? '💧 स्वयंचलित सिंचन बंद केले' : lang === 'hi' ? '💧 स्वचालित सिंचाई बंद की गई' : '💧 Auto Watering turned OFF';
+    showDashToast(this.checked ? toastOn : toastOff);
 });
 
-// ===================== AI ASSISTANT =====================
-const AI_RESPONSES = {
-    'rice':       '🌾 Rice Field Tips:\n• Monitor soil moisture next 48 hours\n• Maintain current fertilization level\n• Prepare for mid-season pest inspection\n• Keep auto watering ON',
-    'soil':       '🧪 Soil Status: Your NPK levels are balanced. Nitrogen is at 72% — consider a light urea top-dress if yellowing appears.',
-    'weather':    '⛅ Weather: Partly cloudy with 80% humidity. No rain expected today. Good day for pesticide spray in evening.',
-    'fertilizer': '⚗️ Fertilizer: Current moderate-high level is appropriate for this growth stage. Reduce by 15% in next 2 weeks.',
-    'pest':       '🐛 Pest Alert: Low risk currently. Monitor Area 3 for white fly symptoms. Apply neem extract if spotted.',
-    'market':     '📊 Market: Current onion rate — ₹2,400/quintal at Pune APMC. Soybean at ₹4,800/quintal. Good time to sell.',
-    'default':    '🤖 I can help you with crop advice, soil analysis, weather alerts, pest detection, market prices and more. What would you like to know?'
-};
+// ===================== AI ASSISTANT (Multilingual en / mr / hi) =====================
+function getDashLocalAIResponse(msg) {
+    const lang = (window.AgriI18n && window.AgriI18n.getLang()) || 'en';
+    const lmsg = (msg || '').toLowerCase();
+    if (lmsg.includes('rice') || lmsg.includes('area 1') || lmsg.includes('recommend') || lmsg.includes('भात') || lmsg.includes('धान') || lmsg.includes('विभाग') || lmsg.includes('क्षेत्र')) {
+        return window.AgriI18n ? window.AgriI18n.t('validation.dashAiArea1', {}, lang) : 'Monitor Area 1 moisture (68%) and NPK balance.';
+    }
+    if (lmsg.includes('soil') || lmsg.includes('npk') || lmsg.includes('माती') || lmsg.includes('मिट्टी')) {
+        return window.AgriI18n ? window.AgriI18n.t('validation.aiFertilizer', {}, lang) : 'Soil NPK levels look balanced.';
+    }
+    if (lmsg.includes('weather') || lmsg.includes('rain') || lmsg.includes('हवामान') || lmsg.includes('मौसम')) {
+        return window.AgriI18n ? window.AgriI18n.t('validation.aiWeather', {}, lang) : 'Partly cloudy today.';
+    }
+    if (lmsg.includes('fertilizer') || lmsg.includes('urea') || lmsg.includes('खत') || lmsg.includes('उर्वरक')) {
+        return window.AgriI18n ? window.AgriI18n.t('validation.aiFertilizer', {}, lang) : 'Fertilizer dosage is optimal.';
+    }
+    if (lmsg.includes('pest') || lmsg.includes('bug') || lmsg.includes('कीड') || lmsg.includes('कीट')) {
+        return window.AgriI18n ? window.AgriI18n.t('validation.aiDisease', {}, lang) : 'Inspect leaves carefully for early symptoms.';
+    }
+    if (lmsg.includes('market') || lmsg.includes('price') || lmsg.includes('mandi') || lmsg.includes('बाजार') || lmsg.includes('भाव')) {
+        return window.AgriI18n ? window.AgriI18n.t('validation.aiMarket', {}, lang) : 'Check latest APMC mandi prices.';
+    }
+    return window.AgriI18n ? window.AgriI18n.t('validation.dashAiDefault', {}, lang) : 'Your crops look healthy.';
+}
 
 function dashAskAI(text) {
     const input = document.getElementById('dashAiInput');
@@ -1653,6 +1735,7 @@ function dashSendMessage() {
     const msg = input.value.trim();
     if (!msg) return;
 
+    const reqLang = (window.AgriI18n && window.AgriI18n.getLang()) || 'en';
     const container = document.getElementById('dashAiMessages');
 
     // Add user bubble
@@ -1670,10 +1753,10 @@ function dashSendMessage() {
     container.appendChild(typingBubble);
     container.scrollTop = container.scrollHeight;
 
-    // Try backend API, fallback to local responses
+    // Try backend API with active locale, fallback to local localized responses
     setTimeout(async () => {
         typingBubble.remove();
-        let responseText = AI_RESPONSES['default'];
+        let responseText = getDashLocalAIResponse(msg);
 
         try {
             const BASE = (window.API_CONFIG && window.API_CONFIG.BASE_URL) || '';
@@ -1681,7 +1764,7 @@ function dashSendMessage() {
                 const res = await fetch(`${BASE}/api/chatbot/chat`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message: msg, language: 'en' }),
+                    body: JSON.stringify({ message: msg, language: reqLang }),
                     signal: AbortSignal.timeout(6000)
                 });
                 if (res.ok) {
@@ -1690,20 +1773,7 @@ function dashSendMessage() {
                 }
             }
         } catch(e) {
-            // Use local smart response
-            const lmsg = msg.toLowerCase();
-            if (lmsg.includes('rice') || lmsg.includes('area 1') || lmsg.includes('recommend'))
-                responseText = AI_RESPONSES['rice'];
-            else if (lmsg.includes('soil') || lmsg.includes('npk'))
-                responseText = AI_RESPONSES['soil'];
-            else if (lmsg.includes('weather') || lmsg.includes('rain'))
-                responseText = AI_RESPONSES['weather'];
-            else if (lmsg.includes('fertilizer') || lmsg.includes('urea'))
-                responseText = AI_RESPONSES['fertilizer'];
-            else if (lmsg.includes('pest') || lmsg.includes('bug') || lmsg.includes('insect'))
-                responseText = AI_RESPONSES['pest'];
-            else if (lmsg.includes('market') || lmsg.includes('price') || lmsg.includes('mandi'))
-                responseText = AI_RESPONSES['market'];
+            responseText = getDashLocalAIResponse(msg);
         }
 
         const botBubble = document.createElement('div');
@@ -1712,7 +1782,7 @@ function dashSendMessage() {
         botBubble.textContent = responseText;
         container.appendChild(botBubble);
         container.scrollTop = container.scrollHeight;
-    }, 1200);
+    }, 1000);
 }
 
 function dashAiKeyPress(e) {
@@ -1736,6 +1806,21 @@ document.addEventListener('DOMContentLoaded', () => {
     loadWeather();
     drawGrowthGauge();
     drawFertBars();
+    if (window.AgriI18n) window.AgriI18n.applyTranslations(document.body);
+
+    window.addEventListener('languageChanged', () => {
+        loadUserData();
+        setDate();
+        const condEl = document.getElementById('weatherCondition');
+        if (condEl && window.AgriI18n) {
+            condEl.textContent = window.AgriI18n.t('dashboard.partlyCloudy');
+        }
+        const wt = document.getElementById('wateringToggle');
+        const wl = document.getElementById('wateringLabel');
+        if (wt && wl && window.AgriI18n) {
+            wl.textContent = window.AgriI18n.t(wt.checked ? 'dashboard.on' : 'dashboard.off');
+        }
+    });
 
     // Animate bars on load
     setTimeout(() => {

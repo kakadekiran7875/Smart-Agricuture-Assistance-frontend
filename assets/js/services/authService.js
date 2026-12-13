@@ -98,23 +98,25 @@
                 throw err;
             }
 
-            if (data.token && data.user) {
+            const token = data.token || data.accessToken || (data.data && data.data.token);
+            const user = data.user || (data.data && data.data.user);
+            if (token && user) {
                 // Enrich safeUser with agricultural profile attributes if not returned
                 const enriched = {
-                    ...data.user,
-                    taluka: payload.taluka || data.user.taluka,
-                    address: payload.address || data.user.address,
-                    pincode: payload.pincode || data.user.pincode,
-                    latitude: payload.latitude || data.user.latitude,
-                    longitude: payload.longitude || data.user.longitude,
-                    crops: payload.crops || data.user.crops,
-                    landAcres: payload.landAcres !== undefined ? payload.landAcres : data.user.landAcres,
-                    soilType: payload.soilType || data.user.soilType,
-                    irrigationType: payload.irrigationType || data.user.irrigationType,
-                    farmingExperience: payload.farmingExperience || data.user.farmingExperience,
-                    userType: payload.userType || data.user.userType
+                    ...user,
+                    taluka: payload.taluka || user.taluka,
+                    address: payload.address || user.address,
+                    pincode: payload.pincode || user.pincode,
+                    latitude: payload.latitude || user.latitude,
+                    longitude: payload.longitude || user.longitude,
+                    crops: payload.crops || user.crops,
+                    landAcres: payload.landAcres !== undefined ? payload.landAcres : user.landAcres,
+                    soilType: payload.soilType || user.soilType,
+                    irrigationType: payload.irrigationType || user.irrigationType,
+                    farmingExperience: payload.farmingExperience || user.farmingExperience,
+                    userType: payload.userType || user.userType
                 };
-                this.setSession(data.token, enriched, data.refreshToken);
+                this.setSession(token, enriched, data.refreshToken);
             }
 
             return data;
@@ -128,32 +130,54 @@
             const baseUrl = getBaseUrl();
             const endpoint = (window.API_CONFIG && window.API_CONFIG.ENDPOINTS && window.API_CONFIG.ENDPOINTS.AUTH_LOGIN) || '/api/auth/login';
 
+            let normalizedId = (identifier || '').trim();
+            if (normalizedId && !normalizedId.includes('@') && /^[\d\s\-()+]+$/.test(normalizedId)) {
+                normalizedId = normalizedId.replace(/[\s\-()]/g, '');
+                if (normalizedId.startsWith('+91') && normalizedId.length === 13) {
+                    normalizedId = normalizedId.slice(3);
+                } else if (normalizedId.startsWith('91') && normalizedId.length === 12) {
+                    normalizedId = normalizedId.slice(2);
+                } else if (normalizedId.startsWith('0') && normalizedId.length === 11) {
+                    normalizedId = normalizedId.slice(1);
+                }
+            }
+
             const payload = {
-                identifier: (identifier || '').trim(),
+                identifier: normalizedId,
                 password: password || ''
             };
 
-            const response = await fetch(`${baseUrl}${endpoint}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                credentials: 'include',
-                body: JSON.stringify(payload)
-            });
+            let response;
+            try {
+                response = await fetch(`${baseUrl}${endpoint}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(payload)
+                });
+            } catch (networkErr) {
+                const err = new Error(`Unable to reach authentication server (${baseUrl}). Please verify your connection or backend server.`);
+                err.cause = networkErr;
+                err.isNetworkError = true;
+                throw err;
+            }
 
             const data = await response.json().catch(() => ({ success: false, message: 'Invalid response from server' }));
 
-            if (!response.ok || !data.success) {
+            if (!response.ok || data.success === false) {
                 const err = new Error(data.message || 'Invalid mobile number or password');
                 err.status = response.status;
                 err.data = data;
                 throw err;
             }
 
-            if (data.token && data.user) {
-                this.setSession(data.token, data.user, data.refreshToken);
+            const token = data.token || data.accessToken || (data.data && data.data.token);
+            const user = data.user || (data.data && data.data.user);
+            if (token) {
+                this.setSession(token, user || { name: normalizedId }, data.refreshToken);
             }
 
             return data;
@@ -183,8 +207,9 @@
                 throw new Error(data.message || 'Session expired. Please log in again.');
             }
 
-            if (data.accessToken) {
-                this.setToken(data.accessToken);
+            const newToken = data.accessToken || data.token;
+            if (newToken) {
+                this.setToken(newToken);
                 if (data.refreshToken) {
                     inMemoryRefreshToken = data.refreshToken;
                 }

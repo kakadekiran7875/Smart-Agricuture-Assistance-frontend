@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{var _l=localStorage.getItem('preferredLanguage');if(!['en','mr','hi'].includes(_l)){_l='en';localStorage.setItem('preferredLanguage','en');}document.documentElement.lang=_l;}catch(e){}</script>
     <title>AI Farming Assistant & Expert Consultation - Smart Agriculture Assistant | तज्ञांशी संवाद</title>
     <meta name="description" content="Chat 24/7 with our AI Farming Assistant or connect with verified agronomists and Krishi Vigyan Kendra officers in Marathi, Hindi & English.">
-    <link rel="icon" type="image/png" href="../assets/images/logo.png"><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.4z'/></svg>">
+    <link rel="icon" type="image/png" href="../assets/images/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -112,8 +114,8 @@
             border-top: 1px solid var(--border);
             display: flex;
             gap: 0.5rem;
-            overflow-x: auto;
-            white-space: nowrap;
+            flex-wrap: wrap;
+            white-space: normal;
         }
 
         .chat-suggest-btn {
@@ -161,12 +163,13 @@
     </style>
 </head>
 <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <!-- Professional Site Header -->
     <header class="site-header" id="siteHeader">
         <div class="container header-container">
             <!-- Left Section: Brand Logo & Identity -->
-            <a href="../index.html" class="header-brand" aria-label="Smart Agriculture Assistant" title="Smart Agriculture Assistant - स्मार्ट कृषी सहाय्यक">
+            <a href="../index.html" class="header-brand" title="Smart Agriculture Assistant - स्मार्ट कृषी सहाय्यक">
                 <img src="../assets/images/logo.png" alt="Smart Agriculture Assistant Logo" class="brand-logo-img">
                 <div class="brand-text-wrap">
                     <span class="brand-title">Smart Agriculture Assistant</span>
@@ -252,7 +255,7 @@
 
                 <!-- Theme Switcher -->
                 <button class="theme-toggle-btn" onclick="toggleDarkMode()" title="Toggle Dark/Light Mode" aria-label="Toggle Dark Mode">
-                    <i class="fa-solid fa-moon"></i>
+                    <i class="fa-solid fa-moon" id="themeIcon"></i>
                 </button>
 
                 <!-- Login Button -->
@@ -301,10 +304,10 @@
             <a href="../index.html#contact" class="nav-link"><i class="fa-solid fa-envelope"></i> Contact Us</a>
         </nav>
         <div class="drawer-footer">
-            <a href="../index.html" class="btn btn-primary btn-block">
+            <a href="register.html" class="btn btn-primary btn-block">
                 <i class="fa-solid fa-user-plus"></i> Register
             </a>
-            <a href="../index.html" class="btn btn-outline btn-block">
+            <a href="login.html" class="btn btn-outline btn-block">
                 <i class="fa-solid fa-arrow-right-to-bracket"></i> Login
             </a>
         </div>
@@ -326,7 +329,7 @@
     </section>
 
     <!-- Main Content -->
-    <main class="subpage-main-content">
+    <main id="main-content" class="subpage-main-content">
         <div class="container subpage-layout-grid">
             <!-- Left: Dedicated Full Chat Interface -->
             <div>
@@ -524,6 +527,10 @@
 
     <!-- Scripts -->
     <script src="../assets/js/config.js"></script>
+    <script src="../assets/js/services/authService.js"></script>
+        <script src="../assets/js/i18n/translations.bundle.js"></script>
+    <script src="../assets/js/i18n/i18n.js"></script>
+    <script src="../assets/js/i18n/back-button.js"></script>
     <script src="../assets/js/script.js"></script>
     <script>
         const chatViewport = document.getElementById('mainChatViewport');
